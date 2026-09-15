@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call List — Jacks Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;min-height:100%;background:#e8f4f8;color:#1a3a4a;font-family:"DM Sans",sans-serif}button,input,select,textarea{font:inherit}a{color:#2a7fa5}
+.topbar{display:flex;align-items:center;gap:13px;padding:12px 28px;border-bottom:1px solid #b0d4e3;background:#f0faff;position:sticky;top:0;z-index:8}.back,.btn{border:1px solid #b0d4e3;background:#e8f4f8;color:#3a7a9a;border-radius:7px;padding:8px 12px;text-decoration:none;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}.btn:hover,.back:hover{background:#dff0f8;color:#1a3a4a}.btn.primary{background:#2a7fa5;color:#fff;border-color:#2a7fa5}.btn.primary:hover{background:#23708f}.btn.sold{background:#e3f4e8;color:#1a7a3a;border-color:#a8d8b6}.btn.sold:hover{background:#d3eddb}.btn.small{padding:5px 9px;font-size:12px}.btn.link{border-color:transparent;background:transparent;padding:3px 6px;font-size:11px;color:#7aaab8}.btn.link:hover{color:#a83d3d;background:transparent}.btn:disabled{opacity:.6;cursor:default}.title{font-size:18px;font-weight:500}.title span{color:#2a7fa5}
+.page{max-width:1180px;margin:0 auto;padding:28px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px}.hero h1{font-family:"DM Serif Display",serif;font-size:34px;font-weight:400;margin:0 0 5px}.hero p{margin:0;color:#5a8a9a;font-size:13px;max-width:640px;line-height:1.5}.hero .actions{flex-shrink:0}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.tab{border:1px solid #b0d4e3;background:#e8f4f8;color:#3a7a9a;border-radius:9px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.tab:hover{background:#dff0f8}.tab.active{background:#2a7fa5;border-color:#2a7fa5;color:#fff}.count{font-size:11px;background:#d4eaf3;color:#3a7a9a;border-radius:10px;padding:1px 7px}.tab.active .count{background:rgba(255,255,255,.25);color:#fff}
+.panel{background:#f0faff;border:1px solid #c8e8f4;border-radius:12px;padding:18px;margin-bottom:16px}.panel h2{font-size:15px;font-weight:500;margin:0}.panel-intro p,.section-sub{margin:4px 0 0;font-size:12px;color:#5a8a9a;line-height:1.5}.panel-intro{margin-bottom:14px}
+.search-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:120px}.field.grow{flex:1 1 200px}.field label{font-size:11px;color:#5a8a9a}.input{border:1px solid #b0d4e3;background:#e8f4f8;color:#1a3a4a;border-radius:7px;padding:8px 10px;width:100%}.input:focus{outline:2px solid #7abcd4;outline-offset:1px}.input.auto{width:auto;min-width:220px}
+.setup{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fbf3e0;border:1px solid #ecd9a8;color:#7a5a14;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:14px}.status{font-size:13px;color:#5a8a9a;margin-top:12px}.status:empty{display:none}.status.error{color:#a83d3d}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.card{background:#f8fdff;border:1px solid #d4eaf3;border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:8px}.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.card h3{font-size:15px;font-weight:500;margin:0;line-height:1.35}.who{font-size:12px;color:#5a8a9a;margin-top:3px}.phone{font-size:17px;font-weight:500;color:#1a3a4a;text-decoration:none;align-self:flex-start}.phone:hover{color:#2a7fa5}.facts,.addr{font-size:12px;color:#5a8a9a;line-height:1.45}.links{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}.links a{text-decoration:none}.links a:hover{text-decoration:underline}
+.notes{width:100%;min-height:38px;resize:vertical;border:1px solid #c8e8f4;background:#f0faff;border-radius:7px;padding:7px 9px;font-size:12px;color:#1a3a4a}.notes:focus{outline:2px solid #7abcd4;outline-offset:1px}.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:2px}.card-actions .btn{padding:9px 13px;font-size:13px}.stamp{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#7aaab8}
+.badge{font-size:11px;border-radius:20px;padding:3px 9px;white-space:nowrap;border:1px solid transparent;display:inline-block}.badge.good{background:#e3f4e8;color:#1a7a3a;border-color:#b9e0c4}.badge.warn{background:#fbf1dc;color:#8a6414;border-color:#ecd9a8}.badge.muted{background:#e8f4f8;color:#5a8a9a;border-color:#c8e8f4}.flag-wrap{flex-shrink:0}
+.empty{text-align:center;color:#7aaab8;padding:40px 15px;font-size:13px}.data-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.filter-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1a3a4a;color:#fff;border-radius:10px;padding:9px 10px 9px 16px;display:flex;gap:14px;align-items:center;font-size:13px;box-shadow:0 10px 30px rgba(20,60,80,.25);z-index:40;max-width:calc(100% - 32px)}.toast .btn{background:transparent;color:#9fd6ec;border-color:#4a7a8f}.toast .btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.modal-bg{position:fixed;inset:0;background:rgba(26,58,74,.25);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}.modal{width:520px;max-width:100%;max-height:90vh;overflow:auto;background:#f0faff;border:1px solid #b0d4e3;border-radius:13px;padding:22px;box-shadow:0 18px 50px rgba(20,60,80,.18)}.modal h3{margin:0 0 4px;font-size:17px}.modal p{font-size:12px;color:#7aaab8;margin:0 0 14px;line-height:1.5}.modal label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}details{margin-top:10px;font-size:12px;color:#5a8a9a}summary{cursor:pointer;color:#2a7fa5}details ol{margin:8px 0 0;padding-left:18px;line-height:1.65}code{background:#e0f0f7;border-radius:4px;padding:1px 4px;font-size:11px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:760px){.page{padding:18px}.hero{align-items:flex-start;flex-direction:column}.topbar{padding:10px 15px}.search-form .btn{width:100%}.field{flex:1 1 100%}.input.auto{width:100%;min-width:0}.section-head>*{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar"><a href="index.html" class="back">← Home</a><div class="title">Call <span>List</span></div></header>
+<main class="page">
+<div class="hero"><div><h1>Companies to call.</h1><p>Add a random batch of UK businesses that have no website, give them a ring, and sort each one into No answer, Called or Sold.</p></div><div class="actions"><button class="btn" onclick="openSettings()">⚙ API key</button></div></div>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+
+<section class="panel" id="addPanel">
+<div class="panel-intro"><h2>Add companies to call</h2><p>Picks random UK businesses that have a phone number but no website on Google. Leave the choices on random for the best mix.</p></div>
+<div id="keySetup" class="setup" hidden><span>Add a Google Places API key to find companies.</span><button class="btn small primary" onclick="openSettings()">Add key</button></div>
+<form class="search-form" onsubmit="event.preventDefault();addCompanies()"><div class="field grow"><label for="typeChoice">Type of business</label><select id="typeChoice" class="input"></select></div><div class="field grow"><label for="areaChoice">Area</label><input id="areaChoice" class="input" list="townIdeas" placeholder="Anywhere in the UK (random)" autocomplete="off"></div><div class="field"><label for="howMany">How many</label><select id="howMany" class="input" onchange="updateAddButton()"><option>25</option><option>50</option><option selected>100</option></select></div><button class="btn primary" id="addBtn" type="submit">Add 100 companies</button></form>
+<datalist id="townIdeas"></datalist>
+<div id="addStatus" class="status" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<div class="section-head"><div><h2 id="sectionTitle">To call</h2><div class="section-sub" id="sectionSub"></div></div><input id="searchBox" class="input auto" type="search" placeholder="Search name, town or notes" oninput="render()" autocomplete="off" aria-label="Search this section"></div>
+<div id="cards" class="cards"></div>
+<div id="emptyState" class="empty" hidden></div>
+</section>
+
+<section class="panel data-row"><span class="section-sub">Your list is saved in this browser only. Use Back up and Restore to move it to another device.</span><div class="filter-group"><button class="btn small" onclick="exportCSV()">Export CSV</button><button class="btn small" onclick="downloadBackup()">Back up</button><label class="btn small" for="restoreFile">Restore<input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(this.files[0]);this.value=''"></label></div></section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button class="btn small" id="toastUndo" onclick="undo()">Undo</button></div>
+
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this)closeSettings()"><div class="modal" role="dialog" aria-labelledby="settingsTitle">
+<h3 id="settingsTitle">Google API key</h3><p>The key is saved only in this browser on this device. It is never added to the website's code. Each batch of 100 companies uses up to about 50 Google searches, depending on how many businesses already have websites.</p>
+<label for="googleKey">Google Places API key</label><input id="googleKey" class="input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+<details id="googleHelp"><summary>How to get this key</summary><ol><li>Open <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in.</li><li>Create a project and add a billing account (Google includes a free monthly allowance).</li><li>Enable <b>Places API (New)</b>.</li><li>Go to <b>Keys &amp; Credentials</b> → <b>Create API key</b>.</li><li>Restrict the key: Websites → <code>https://jacktools.online/*</code>, and APIs → Places API (New).</li><li>Copy the key and paste it here.</li></ol></details>
+<div class="modal-actions"><button class="btn" onclick="closeSettings()">Cancel</button><button class="btn primary" onclick="saveSettings()">Save key</button></div>
+</div></div>
+
+<script>
+if(sessionStorage.getItem('jt_unlocked')!=='1')window.location.href='index.html';
+const STORE='jt_call_list_v1',GOOGLE_KEY='jt_call_google_key',TAB_KEY='jt_call_tab';
+const SECTIONS={todo:{label:'To call',sub:'Businesses waiting for a call.',empty:'Nothing left to call. Add a new batch above.'},noanswer:{label:'No answer',sub:"Didn't pick up. Give them another try later.",empty:'No missed calls yet.'},called:{label:'Called',sub:"Businesses you've spoken to.",empty:"Businesses you've spoken to will show here."},sold:{label:'Sold',sub:'Deals won.',empty:'Sales will show here.'}};
+const ACTIONS={todo:[['called','Called','primary'],['noanswer','No answer',''],['sold','Sold','sold']],noanswer:[['called','Called','primary'],['noanswer','No answer again',''],['sold','Sold','sold'],['todo','Back to To call','']],called:[['sold','Sold','sold'],['noanswer','No answer',''],['todo','Back to To call','']],sold:[['called','Move back to Called','']]};
+const TOWNS=['London','Birmingham','Manchester','Leeds','Liverpool','Sheffield','Bristol','Newcastle upon Tyne','Nottingham','Leicester','Coventry','Bradford','Hull','Stoke-on-Trent','Wolverhampton','Derby','Southampton','Portsmouth','Plymouth','Exeter','Bath','Gloucester','Cheltenham','Swindon','Reading','Oxford','Cambridge','Norwich','Ipswich','Peterborough','Northampton','Milton Keynes','Luton','Chelmsford','Colchester','Southend-on-Sea','Brighton','Maidstone','Canterbury','Guildford','Bournemouth','Worcester','Hereford','Shrewsbury','Telford','Lincoln','York','Harrogate','Doncaster','Middlesbrough','Sunderland','Durham','Carlisle','Lancaster','Preston','Blackpool','Bolton','Warrington','Chester','Stockport','Huddersfield','Wakefield','Taunton','Yeovil','Truro','Barnstaple','Kendal','Grantham','Kettering','Bedford','Cardiff','Swansea','Newport, Wales','Wrexham','Glasgow','Edinburgh','Aberdeen','Dundee','Inverness','Stirling','Belfast','Derry'];
+const TYPES=['plumbers','electricians','builders','roofers','painters and decorators','carpenters','plasterers','locksmiths','window cleaners','cleaners','gardeners','tree surgeons','handymen','hairdressers','barbers','beauty salons','nail salons','cafes','takeaways','fish and chip shops','florists','dog groomers','car mechanics','tyre shops','driving instructors','personal trainers','tailors','dry cleaners','cake shops','butchers','convenience stores','taxi companies','removal companies','carpet fitters','tattoo studios','massage therapists','pet shops','bike repair shops','upholsterers'];
+const PLACE_FIELDS='places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.businessStatus,places.primaryTypeDisplayName,places.rating,places.userRatingCount,places.regularOpeningHours,nextPageToken';
+const SOCIAL_HOSTS=/(^|\.)(facebook\.com|fb\.com|instagram\.com|linktr\.ee|tiktok\.com|twitter\.com|x\.com|linkedin\.com|yell\.com|checkatrade\.com|nextdoor\.co\.uk|nextdoor\.com|business\.site|wa\.me)$/i;
+const GENERIC_WORDS=new Set(['the','uk','group','holdings','services','service','solutions','enterprises','trading','company','co','and','of']);
+const $=id=>document.getElementById(id);
+let state=loadState(),seen=new Set([...state.seen,...state.leads.map(l=>l.id)]),tab='todo',fetching=null,undoFn=null,toastTimer=null,saveTimer=null;
+
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.leads))return{leads:s.leads.filter(validLead),seen:Array.isArray(s.seen)?s.seen:[]}}catch(e){}return{leads:[],seen:[]}}
+function validLead(l){return l&&typeof l.id==='string'&&!!SECTIONS[l.status]}
+function persist(){clearTimeout(saveTimer);state.seen=[...seen];try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('Could not save in this browser. Use Back up to keep a copy.')}}
+function persistSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(persist,400)}
+function readKey(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+function writeKey(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(u){try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return String(u||'')}}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function when(iso){const d=new Date(iso);if(isNaN(d))return'';return d.toDateString()===new Date().toDateString()?'today '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function townFrom(address,fallback){const parts=String(address||'').split(',').map(s=>s.trim()).filter(s=>s&&!/^(uk|united kingdom)$/i.test(s));const town=(parts.at(-1)||'').replace(/\s*[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i,'').trim();return town||fallback}
+function hoursToday(hours){if(!Array.isArray(hours)||!hours.length)return'';const line=String(hours[(new Date().getDay()+6)%7]||''),text=line.slice(line.indexOf(':')+1).trim();return text?(/closed/i.test(text)?'Closed today':'Open today '+text):''}
+function telHref(phone){return'tel:'+String(phone||'').replace(/[^\d+]/g,'')}
+function googleSearchUrl(l){return'https://www.google.com/search?q='+encodeURIComponent(`"${l.name}" ${l.town||''}`.trim())}
+function googleError(status,data){const m=data?.error?.message||'';if(/api key not valid/i.test(m))return'Google says this API key is not valid. Check it under ⚙ API key.';if(status===403)return`Google blocked this search. Make sure Places API (New) is enabled and the key allows jacktools.online. (${m})`;if(status===429)return'Google search limit reached. Try again later.';return m||`Google search failed (${status}).`}
+function networkMessage(e){return e instanceof TypeError?'Could not reach Google. Check your internet connection and try again.':e.message}
+
+// Finding companies
+async function placesSearch(key,combo){
+  const body={textQuery:`${combo.type} in ${combo.town}, UK`,regionCode:'GB',languageCode:'en-GB',pageSize:20};
+  if(combo.token)body.pageToken=combo.token;
+  const res=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':PLACE_FIELDS},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw Error(googleError(res.status,data));
+  return data;
+}
+function toLead(p,combo){
+  if(!p.id||seen.has(p.id)||!p.nationalPhoneNumber)return null;
+  if(p.businessStatus&&p.businessStatus!=='OPERATIONAL')return null;
+  const site=safeUrl(p.websiteUri),social=site&&SOCIAL_HOSTS.test(hostOf(site))?site:'';
+  if(site&&!social)return null;
+  const now=new Date().toISOString();
+  return{id:p.id,name:p.displayName?.text||'Unnamed business',type:p.primaryTypeDisplayName?.text||cap(combo.type),town:townFrom(p.formattedAddress,combo.town),address:p.formattedAddress||'',phone:p.nationalPhoneNumber,rating:p.rating||0,reviews:p.userRatingCount||0,hours:p.regularOpeningHours?.weekdayDescriptions||[],mapsUrl:safeUrl(p.googleMapsUri),social,web:{state:'checking'},status:'todo',notes:'',attempts:0,addedAt:now,updatedAt:now};
+}
+async function addCompanies(){
+  if(fetching){fetching.stop=true;$('addBtn').textContent='Stopping…';$('addBtn').disabled=true;return}
+  const key=readKey(GOOGLE_KEY);if(!key){openSettings();return}
+  const target=Number($('howMany').value)||100,type=$('typeChoice').value,area=$('areaChoice').value.trim();
+  const job=fetching={stop:false},used=new Set(),pages=[],maxRequests=Math.ceil(target/2)+6;
+  let found=0,requests=0,error='';
+  // Try a fresh random type + town each time; only page deeper into a search once fresh ones run out.
+  const nextCombo=()=>{for(let i=0;i<60;i++){const t=type||pick(TYPES),town=area||pick(TOWNS),id=t+'|'+town.toLowerCase();if(!used.has(id)){used.add(id);return{type:t,town,token:null}}}return pages.shift()||null};
+  updateAddButton();setStatus(`Finding companies… 0 of ${target}`);
+  try{
+    while(found<target&&requests<maxRequests&&!job.stop){
+      const round=[];
+      for(let i=0;i<3&&requests+round.length<maxRequests;i++){const combo=nextCombo();if(combo)round.push(combo)}
+      if(!round.length)break;
+      requests+=round.length;
+      const replies=await Promise.all(round.map(combo=>placesSearch(key,combo)));
+      replies.forEach((data,i)=>{
+        if(data.nextPageToken)pages.push({...round[i],token:data.nextPageToken});
+        for(const p of data.places||[]){if(found>=target)break;const lead=toLead(p,round[i]);if(lead){state.leads.push(lead);seen.add(lead.id);found++;queueCheck(lead)}}
+      });
+      persist();render();
+      if(!job.stop)setStatus(`Finding companies… ${found} of ${target}`);
+    }
+  }catch(e){error=networkMessage(e)}
+  finally{
+    fetching=null;updateAddButton();persist();render();
+    const added=`${found} ${found===1?'company':'companies'}`;
+    if(error)setStatus(found?`Added ${added}, then stopped: ${error}`:error,'error');
+    else if(job.stop)setStatus(`Stopped. Added ${added}.`);
+    else if(found<target)setStatus(`Added ${found} of ${target}. `+(type&&area?'That type of business has run out in that area. Try “Any type” or leave the area blank.':area?'Not many more matches in that area. Try leaving the area blank.':'Try again to find more.'));
+    else setStatus(`Added ${added} to call.`);
+  }
+}
+function updateAddButton(){const b=$('addBtn');b.disabled=false;b.textContent=fetching?'Stop':`Add ${$('howMany').value} companies`;b.classList.toggle('primary',!fetching);['typeChoice','areaChoice','howMany'].forEach(id=>$(id).disabled=!!fetching)}
+function setStatus(msg,kind){const el=$('addStatus');el.textContent=msg||'';el.className='status'+(kind?' '+kind:'')}
+
+// Website check: a live .co.uk/.com/.uk address matching the name suggests they may have a website after all.
+const dnsCache=new Map(),checkQueue=[];let activeChecks=0;
+function domainGuesses(name){
+  const words=String(name).toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/\([^)]*\)/g,' ').replace(/\b(limited|ltd|plc|llp|cic|inc)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+  const short=words.filter(w=>!GENERIC_WORDS.has(w)),out=[];
+  const add=(base,tlds)=>{if(base.length>=3&&base.length<=63)tlds.forEach(t=>out.push(base+t))};
+  add(words.join(''),['.co.uk','.com','.uk']);
+  if(short.length&&short.length<words.length&&short.join('').length>=7)add(short.join(''),['.co.uk']);
+  return[...new Set(out)];
+}
+function resolves(domain){
+  if(!dnsCache.has(domain))dnsCache.set(domain,(async()=>{
+    const lookups=[()=>fetch(`https://cloudflare-dns.com/dns-query?name=${domain}&type=A`,{headers:{accept:'application/dns-json'}}),()=>fetch(`https://dns.google/resolve?name=${domain}&type=A`)];
+    for(const lookup of lookups){
+      try{const res=await lookup();if(!res.ok)continue;const data=await res.json();if(data.Status===3)return false;if(data.Status===0)return(data.Answer||[]).some(a=>a.type===1||a.type===5)}catch(e){}
+    }
+    return null;
+  })());
+  return dnsCache.get(domain);
+}
+async function checkWebsite(lead){
+  for(const domain of domainGuesses(lead.name)){if(await resolves(domain)){lead.web={state:'possible',domain};return}}
+  lead.web={state:'none'};
+}
+function queueCheck(lead){checkQueue.push(lead);pumpChecks()}
+function pumpChecks(){while(activeChecks<6&&checkQueue.length){const lead=checkQueue.shift();activeChecks++;checkWebsite(lead).finally(()=>{activeChecks--;refreshCard(lead);persistSoon();pumpChecks()})}}
+
+// Rendering
+function flagHtml(l){if(l.web?.state==='possible')return'<span class="badge warn">May have a website</span>';if(l.social)return'<span class="badge good">Social page only</span>';if(l.web?.state==='checking')return'<span class="badge muted">Checking website…</span>';return'<span class="badge good">No website</span>'}
+function stampText(l){if(l.status==='todo')return'Added '+when(l.addedAt);if(l.status==='noanswer')return`No answer${l.attempts>1?' ×'+l.attempts:''} · ${when(l.updatedAt)}`;return(l.status==='sold'?'Sold ':'Called ')+when(l.updatedAt)}
+function cardHtml(l){
+  const facts=[l.rating?`★ ${l.rating} · ${l.reviews} Google review${l.reviews===1?'':'s'}`:'No Google reviews yet',hoursToday(l.hours)].filter(Boolean).join(' · ');
+  const links=[l.mapsUrl&&`<a href="${esc(l.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>`,l.social&&`<a href="${esc(l.social)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(l.social))}</a>`,l.web?.state==='possible'&&`<a href="https://${esc(l.web.domain)}" target="_blank" rel="noopener noreferrer">Check ${esc(l.web.domain)}</a>`,`<a href="${esc(googleSearchUrl(l))}" target="_blank" rel="noopener">Search Google</a>`].filter(Boolean).join('');
+  return`<article class="card" data-card="${esc(l.id)}"><div class="card-top"><div><h3>${esc(l.name)}</h3><div class="who">${esc(l.type)} in ${esc(l.town)}</div></div><span class="flag-wrap">${flagHtml(l)}</span></div><a class="phone" href="${esc(telHref(l.phone))}">📞 ${esc(l.phone)}</a><div class="facts">${esc(facts)}</div>${l.address?`<div class="addr">${esc(l.address)}</div>`:''}<div class="links">${links}</div><textarea class="notes" data-notes="${esc(l.id)}" rows="1" maxlength="500" placeholder="Notes: who you spoke to, when to call back…" aria-label="Notes for ${esc(l.name)}">${esc(l.notes)}</textarea><div class="card-actions">${ACTIONS[l.status].map(([to,label,cls])=>`<button class="btn ${cls}" data-move="${to}" data-id="${esc(l.id)}">${label}</button>`).join('')}</div><div class="stamp"><span>${esc(stampText(l))}</span><button class="btn link" data-remove="${esc(l.id)}">Remove</button></div></article>`;
+}
+function refreshCard(l){const card=document.querySelector(`[data-card="${CSS.escape(l.id)}"]`);if(!card)return;if(card.contains(document.activeElement))card.querySelector('.flag-wrap').innerHTML=flagHtml(l);else card.outerHTML=cardHtml(l)}
+function renderTabs(){const counts={};state.leads.forEach(l=>counts[l.status]=(counts[l.status]||0)+1);$('tabs').innerHTML=Object.entries(SECTIONS).map(([k,s])=>`<button class="tab${k===tab?' active':''}" role="tab" aria-selected="${k===tab}" data-tab="${k}">${s.label} <span class="count">${counts[k]||0}</span></button>`).join('')}
+function render(){
+  renderTabs();
+  const section=SECTIONS[tab],q=$('searchBox').value.trim().toLowerCase();
+  $('sectionTitle').textContent=section.label;$('sectionSub').textContent=section.sub;$('addPanel').hidden=tab!=='todo';$('keySetup').hidden=!!readKey(GOOGLE_KEY);
+  const rows=state.leads.filter(l=>l.status===tab&&(!q||[l.name,l.town,l.type,l.notes,l.address].join(' ').toLowerCase().includes(q)));
+  if(tab!=='todo')rows.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  const active=document.activeElement,focusId=active?.dataset?.notes,selection=focusId?[active.selectionStart,active.selectionEnd]:null;
+  $('cards').innerHTML=rows.map(cardHtml).join('');
+  if(focusId){const el=document.querySelector(`[data-notes="${CSS.escape(focusId)}"]`);if(el){el.focus();el.setSelectionRange(...selection)}}
+  $('emptyState').hidden=rows.length>0;$('emptyState').textContent=q?'No matches in this section.':section.empty;
+}
+
+// Actions
+function move(id,to){
+  const l=state.leads.find(x=>x.id===id);if(!l)return;
+  const before={status:l.status,attempts:l.attempts||0,updatedAt:l.updatedAt},again=l.status===to;
+  l.status=to;if(to==='noanswer')l.attempts=(l.attempts||0)+1;l.updatedAt=new Date().toISOString();
+  persist();render();
+  toast(again?`No answer ×${l.attempts} logged for ${l.name}`:`${l.name} moved to ${SECTIONS[to].label}`,()=>{Object.assign(l,before);persist();render()});
+}
+function removeLead(id){const i=state.leads.findIndex(x=>x.id===id);if(i<0)return;const[l]=state.leads.splice(i,1);persist();render();toast(`Removed ${l.name}`,()=>{state.leads.splice(i,0,l);persist();render()})}
+function toast(text,onUndo){$('toastText').textContent=text;undoFn=onUndo||null;$('toastUndo').hidden=!onUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000)}
+function undo(){if(undoFn)undoFn();undoFn=null;$('toast').hidden=true}
+
+// Data
+function csvCell(v){let s=String(v??'');if(/^[=+\-@]/.test(s)&&!/^[+\-]?[\d\s()]+$/.test(s))s="'"+s;return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function exportCSV(){
+  if(!state.leads.length){toast('Nothing to export yet.');return}
+  const head='section,name,type,town,phone,address,rating,reviews,website_check,notes,no_answer_count,added,last_updated,google_maps';
+  const rows=state.leads.map(l=>[SECTIONS[l.status].label,l.name,l.type,l.town,l.phone,l.address,l.rating||'',l.reviews||'',l.web?.state==='possible'?'May have website: '+l.web.domain:l.social?'Social page only':'No website',l.notes,l.attempts||0,(l.addedAt||'').slice(0,10),(l.updatedAt||'').slice(0,10),l.mapsUrl].map(csvCell).join(','));
+  download('call-list.csv','﻿'+[head,...rows].join('\n'),'text/csv');
+}
+function downloadBackup(){persist();download('call-list-backup.json',JSON.stringify(state,null,2),'application/json')}
+async function restoreBackup(file){
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());if(!Array.isArray(data.leads))throw Error('invalid');
+    const leads=data.leads.filter(validLead);
+    if(!confirm(`Replace your current list with this backup (${leads.length} companies)?`))return;
+    state={leads,seen:Array.isArray(data.seen)?data.seen:[]};seen=new Set([...state.seen,...leads.map(l=>l.id)]);
+    persist();render();leads.filter(l=>l.web?.state==='checking').forEach(queueCheck);toast('Backup restored.');
+  }catch(e){alert('That backup file is not valid.')}
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+function openSettings(){$('googleKey').value=readKey(GOOGLE_KEY);if(!readKey(GOOGLE_KEY))$('googleHelp').open=true;$('settingsModal').style.display='flex';setTimeout(()=>$('googleKey').focus(),50)}
+function closeSettings(){$('settingsModal').style.display='none'}
+function saveSettings(){writeKey(GOOGLE_KEY,$('googleKey').value.trim());closeSettings();render()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-move],[data-remove]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;writeKey(TAB_KEY,tab);$('searchBox').value='';render()}
+  else if(t.dataset.move)move(t.dataset.id,t.dataset.move);
+  else removeLead(t.dataset.remove);
+});
+document.addEventListener('input',e=>{const id=e.target.dataset?.notes;if(!id)return;const l=state.leads.find(x=>x.id===id);if(l){l.notes=e.target.value;l.notesAt=new Date().toISOString();persistSoon()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+addEventListener('pagehide',persist);
+
+$('typeChoice').innerHTML='<option value="">Any type (random)</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(cap(t))}</option>`).join('');
+$('townIdeas').innerHTML=TOWNS.map(t=>`<option value="${esc(t)}">`).join('');
+if(SECTIONS[readKey(TAB_KEY)])tab=readKey(TAB_KEY);
+render();updateAddButton();
+state.leads.filter(l=>l.web?.state==='checking').forEach(queueCheck);
+</script></body></html>
