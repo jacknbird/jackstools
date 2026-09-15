@@ -29,7 +29,7 @@
 <nav class="tabs" role="tablist" id="tabs"></nav>
 
 <section class="panel" id="addPanel">
-<div class="panel-intro"><h2>Add companies to call</h2><p>Picks random UK businesses that have a phone number but no website on Google. Leave the choices on random for the best mix.</p></div>
+<div class="panel-intro"><h2>Add companies to call</h2><p>Picks random UK businesses with a phone number and no website on Google, then skips chains and any business whose name matches a live web address. Leave the choices on random for the best mix.</p></div>
 <div id="keySetup" class="setup" hidden><span>Add a Google Places API key to find companies.</span><button class="btn small primary" onclick="openSettings()">Add key</button></div>
 <form class="search-form" onsubmit="event.preventDefault();addCompanies()"><div class="field grow"><label for="typeChoice">Type of business</label><select id="typeChoice" class="input"></select></div><div class="field grow"><label for="areaChoice">Area</label><input id="areaChoice" class="input" list="townIdeas" placeholder="Anywhere in the UK (random)" autocomplete="off"></div><div class="field"><label for="howMany">How many</label><select id="howMany" class="input" onchange="updateAddButton()"><option>25</option><option>50</option><option selected>100</option></select></div><button class="btn primary" id="addBtn" type="submit">Add 100 companies</button></form>
 <datalist id="townIdeas"></datalist>
@@ -48,7 +48,7 @@
 <div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button class="btn small" id="toastUndo" onclick="undo()">Undo</button></div>
 
 <div class="modal-bg" id="settingsModal" onclick="if(event.target===this)closeSettings()"><div class="modal" role="dialog" aria-labelledby="settingsTitle">
-<h3 id="settingsTitle">Google API key</h3><p>The key is saved only in this browser on this device. It is never added to the website's code. Each batch of 100 companies uses up to about 50 Google searches, depending on how many businesses already have websites.</p>
+<h3 id="settingsTitle">Google API key</h3><p>The key is saved only in this browser on this device. It is never added to the website's code. Each batch of 100 companies uses up to about 100 Google searches, depending on how many businesses turn out to have websites.</p>
 <label for="googleKey">Google Places API key</label><input id="googleKey" class="input" placeholder="AIza…" autocomplete="off" spellcheck="false">
 <details id="googleHelp"><summary>How to get this key</summary><ol><li>Open <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Maps Platform</a> and sign in.</li><li>Create a project and add a billing account (Google includes a free monthly allowance).</li><li>Enable <b>Places API (New)</b>.</li><li>Go to <b>Keys &amp; Credentials</b> → <b>Create API key</b>.</li><li>Restrict the key: Websites → <code>https://jacktools.online/*</code>, and APIs → Places API (New).</li><li>Copy the key and paste it here.</li></ol></details>
 <div class="modal-actions"><button class="btn" onclick="closeSettings()">Cancel</button><button class="btn primary" onclick="saveSettings()">Save key</button></div>
@@ -56,14 +56,15 @@
 
 <script>
 if(sessionStorage.getItem('jt_unlocked')!=='1')window.location.href='index.html';
-const STORE='jt_call_list_v1',GOOGLE_KEY='jt_call_google_key',TAB_KEY='jt_call_tab';
+const STORE='jt_call_list_v1',GOOGLE_KEY='jt_call_google_key',TAB_KEY='jt_call_tab',CHECK_VERSION=2;
 const SECTIONS={todo:{label:'To call',sub:'Businesses waiting for a call.',empty:'Nothing left to call. Add a new batch above.'},noanswer:{label:'No answer',sub:"Didn't pick up. Give them another try later.",empty:'No missed calls yet.'},called:{label:'Called',sub:"Businesses you've spoken to.",empty:"Businesses you've spoken to will show here."},sold:{label:'Sold',sub:'Deals won.',empty:'Sales will show here.'}};
 const ACTIONS={todo:[['called','Called','primary'],['noanswer','No answer',''],['sold','Sold','sold']],noanswer:[['called','Called','primary'],['noanswer','No answer again',''],['sold','Sold','sold'],['todo','Back to To call','']],called:[['sold','Sold','sold'],['noanswer','No answer',''],['todo','Back to To call','']],sold:[['called','Move back to Called','']]};
 const TOWNS=['London','Birmingham','Manchester','Leeds','Liverpool','Sheffield','Bristol','Newcastle upon Tyne','Nottingham','Leicester','Coventry','Bradford','Hull','Stoke-on-Trent','Wolverhampton','Derby','Southampton','Portsmouth','Plymouth','Exeter','Bath','Gloucester','Cheltenham','Swindon','Reading','Oxford','Cambridge','Norwich','Ipswich','Peterborough','Northampton','Milton Keynes','Luton','Chelmsford','Colchester','Southend-on-Sea','Brighton','Maidstone','Canterbury','Guildford','Bournemouth','Worcester','Hereford','Shrewsbury','Telford','Lincoln','York','Harrogate','Doncaster','Middlesbrough','Sunderland','Durham','Carlisle','Lancaster','Preston','Blackpool','Bolton','Warrington','Chester','Stockport','Huddersfield','Wakefield','Taunton','Yeovil','Truro','Barnstaple','Kendal','Grantham','Kettering','Bedford','Cardiff','Swansea','Newport, Wales','Wrexham','Glasgow','Edinburgh','Aberdeen','Dundee','Inverness','Stirling','Belfast','Derry'];
 const TYPES=['plumbers','electricians','builders','roofers','painters and decorators','carpenters','plasterers','locksmiths','window cleaners','cleaners','gardeners','tree surgeons','handymen','hairdressers','barbers','beauty salons','nail salons','cafes','takeaways','fish and chip shops','florists','dog groomers','car mechanics','tyre shops','driving instructors','personal trainers','tailors','dry cleaners','cake shops','butchers','convenience stores','taxi companies','removal companies','carpet fitters','tattoo studios','massage therapists','pet shops','bike repair shops','upholsterers'];
 const PLACE_FIELDS='places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.businessStatus,places.primaryTypeDisplayName,places.rating,places.userRatingCount,places.regularOpeningHours,nextPageToken';
 const SOCIAL_HOSTS=/(^|\.)(facebook\.com|fb\.com|instagram\.com|linktr\.ee|tiktok\.com|twitter\.com|x\.com|linkedin\.com|yell\.com|checkatrade\.com|nextdoor\.co\.uk|nextdoor\.com|business\.site|wa\.me)$/i;
-const GENERIC_WORDS=new Set(['the','uk','group','holdings','services','service','solutions','enterprises','trading','company','co','and','of']);
+const LEGAL_WORDS=new Set(['ltd','limited','plc','llp','cic','inc']);
+const GENERIC_WORDS=new Set(['the','uk','group','holdings','services','service','solutions','enterprises','trading','company','co','and','of','specialists','specialist','experts','local']);
 const $=id=>document.getElementById(id);
 let state=loadState(),seen=new Set([...state.seen,...state.leads.map(l=>l.id)]),tab='todo',fetching=null,undoFn=null,toastTimer=null,saveTimer=null;
 
@@ -85,6 +86,8 @@ function telHref(phone){return'tel:'+String(phone||'').replace(/[^\d+]/g,'')}
 function googleSearchUrl(l){return'https://www.google.com/search?q='+encodeURIComponent(`"${l.name}" ${l.town||''}`.trim())}
 function googleError(status,data){const m=data?.error?.message||'';if(/api key not valid/i.test(m))return'Google says this API key is not valid. Check it under ⚙ API key.';if(status===403)return`Google blocked this search. Make sure Places API (New) is enabled and the key allows jacktools.online. (${m})`;if(status===429)return'Google search limit reached. Try again later.';return m||`Google search failed (${status}).`}
 function networkMessage(e){return e instanceof TypeError?'Could not reach Google. Check your internet connection and try again.':e.message}
+function nameKey(name){return String(name||'').toLowerCase().replace(/\b(ltd|limited)\b/g,'').replace(/[^a-z0-9]/g,'')}
+async function mapLimit(items,limit,fn){let next=0;await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length)await fn(items[next++])}))}
 
 // Finding companies
 async function placesSearch(key,combo){
@@ -95,23 +98,24 @@ async function placesSearch(key,combo){
   if(!res.ok)throw Error(googleError(res.status,data));
   return data;
 }
+function listedWebsite(p){const site=safeUrl(p.websiteUri);return site&&!SOCIAL_HOSTS.test(hostOf(site))?site:''}
 function toLead(p,combo){
   if(!p.id||seen.has(p.id)||!p.nationalPhoneNumber)return null;
   if(p.businessStatus&&p.businessStatus!=='OPERATIONAL')return null;
-  const site=safeUrl(p.websiteUri),social=site&&SOCIAL_HOSTS.test(hostOf(site))?site:'';
-  if(site&&!social)return null;
-  const now=new Date().toISOString();
-  return{id:p.id,name:p.displayName?.text||'Unnamed business',type:p.primaryTypeDisplayName?.text||cap(combo.type),town:townFrom(p.formattedAddress,combo.town),address:p.formattedAddress||'',phone:p.nationalPhoneNumber,rating:p.rating||0,reviews:p.userRatingCount||0,hours:p.regularOpeningHours?.weekdayDescriptions||[],mapsUrl:safeUrl(p.googleMapsUri),social,web:{state:'checking'},status:'todo',notes:'',attempts:0,addedAt:now,updatedAt:now};
+  if(listedWebsite(p))return null;
+  const site=safeUrl(p.websiteUri),now=new Date().toISOString();
+  return{id:p.id,name:p.displayName?.text||'Unnamed business',type:p.primaryTypeDisplayName?.text||cap(combo.type),town:townFrom(p.formattedAddress,combo.town),address:p.formattedAddress||'',phone:p.nationalPhoneNumber,rating:p.rating||0,reviews:p.userRatingCount||0,hours:p.regularOpeningHours?.weekdayDescriptions||[],mapsUrl:safeUrl(p.googleMapsUri),social:site,web:{state:'checking'},status:'todo',notes:'',attempts:0,addedAt:now,updatedAt:now};
 }
 async function addCompanies(){
   if(fetching){fetching.stop=true;$('addBtn').textContent='Stopping…';$('addBtn').disabled=true;return}
   const key=readKey(GOOGLE_KEY);if(!key){openSettings();return}
   const target=Number($('howMany').value)||100,type=$('typeChoice').value,area=$('areaChoice').value.trim();
-  const job=fetching={stop:false},used=new Set(),pages=[],maxRequests=Math.ceil(target/2)+6;
-  let found=0,requests=0,error='';
+  const job=fetching={stop:false},used=new Set(),pages=[],maxRequests=target+10,placesByName=new Map(),namesWithWebsite=new Set();
+  let found=0,requests=0,skipped=0,error='';
   // Try a fresh random type + town each time; only page deeper into a search once fresh ones run out.
   const nextCombo=()=>{for(let i=0;i<60;i++){const t=type||pick(TYPES),town=area||pick(TOWNS),id=t+'|'+town.toLowerCase();if(!used.has(id)){used.add(id);return{type:t,town,token:null}}}return pages.shift()||null};
-  updateAddButton();setStatus(`Finding companies… 0 of ${target}`);
+  const progress=()=>setStatus(`Finding companies… ${found} of ${target}`+(skipped?` · skipped ${skipped} with a website`:''));
+  updateAddButton();progress();
   try{
     while(found<target&&requests<maxRequests&&!job.stop){
       const round=[];
@@ -119,52 +123,80 @@ async function addCompanies(){
       if(!round.length)break;
       requests+=round.length;
       const replies=await Promise.all(round.map(combo=>placesSearch(key,combo)));
-      replies.forEach((data,i)=>{
-        if(data.nextPageToken)pages.push({...round[i],token:data.nextPageToken});
-        for(const p of data.places||[]){if(found>=target)break;const lead=toLead(p,round[i]);if(lead){state.leads.push(lead);seen.add(lead.id);found++;queueCheck(lead)}}
-      });
+      const places=[];
+      replies.forEach((data,i)=>{if(data.nextPageToken)pages.push({...round[i],token:data.nextPageToken});(data.places||[]).forEach(p=>places.push([p,round[i]]))});
+      // A name that appears at several addresses, or on a branch that lists a website, is a chain with a website.
+      for(const[p]of places){const n=nameKey(p.displayName?.text);if(!n||!p.id)continue;if(!placesByName.has(n))placesByName.set(n,new Set());placesByName.get(n).add(p.id);if(listedWebsite(p))namesWithWebsite.add(n)}
+      const candidates=[];
+      for(const[p,combo]of places){
+        const lead=toLead(p,combo);if(!lead)continue;
+        seen.add(lead.id);
+        const n=nameKey(lead.name);
+        if(namesWithWebsite.has(n)||placesByName.get(n)?.size>1){skipped++;continue}
+        candidates.push(lead);
+      }
+      await mapLimit(candidates,10,checkWebsite);
+      for(const lead of candidates){
+        if(lead.web.state==='possible'){skipped++;continue}
+        if(found>=target){seen.delete(lead.id);continue}
+        state.leads.push(lead);found++;
+      }
       persist();render();
-      if(!job.stop)setStatus(`Finding companies… ${found} of ${target}`);
+      if(!job.stop)progress();
     }
   }catch(e){error=networkMessage(e)}
   finally{
     fetching=null;updateAddButton();persist();render();
-    const added=`${found} ${found===1?'company':'companies'}`;
+    const added=`${found} ${found===1?'company':'companies'}`,skipNote=skipped?` Skipped ${skipped} that look like they have a website.`:'';
     if(error)setStatus(found?`Added ${added}, then stopped: ${error}`:error,'error');
-    else if(job.stop)setStatus(`Stopped. Added ${added}.`);
-    else if(found<target)setStatus(`Added ${found} of ${target}. `+(type&&area?'That type of business has run out in that area. Try “Any type” or leave the area blank.':area?'Not many more matches in that area. Try leaving the area blank.':'Try again to find more.'));
-    else setStatus(`Added ${added} to call.`);
+    else if(job.stop)setStatus(`Stopped. Added ${added}.${skipNote}`);
+    else if(found<target)setStatus(`Added ${found} of ${target}.${skipNote} `+(type&&area?'That type of business has run out in that area. Try “Any type” or leave the area blank.':area?'Not many more matches in that area. Try leaving the area blank.':'Try again to find more.'));
+    else setStatus(`Added ${added} to call.${skipNote}`);
   }
 }
 function updateAddButton(){const b=$('addBtn');b.disabled=false;b.textContent=fetching?'Stop':`Add ${$('howMany').value} companies`;b.classList.toggle('primary',!fetching);['typeChoice','areaChoice','howMany'].forEach(id=>$(id).disabled=!!fetching)}
 function setStatus(msg,kind){const el=$('addStatus');el.textContent=msg||'';el.className='status'+(kind?' '+kind:'')}
 
-// Website check: a live .co.uk/.com/.uk address matching the name suggests they may have a website after all.
-const dnsCache=new Map(),checkQueue=[];let activeChecks=0;
-function domainGuesses(name){
-  const words=String(name).toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/\([^)]*\)/g,' ').replace(/\b(limited|ltd|plc|llp|cic|inc)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
-  const short=words.filter(w=>!GENERIC_WORDS.has(w)),out=[];
-  const add=(base,tlds)=>{if(base.length>=3&&base.length<=63)tlds.forEach(t=>out.push(base+t))};
-  add(words.join(''),['.co.uk','.com','.uk']);
-  if(short.length&&short.length<words.length&&short.join('').length>=7)add(short.join(''),['.co.uk']);
-  return[...new Set(out)];
+// Website check: Google listings often leave the website out, so look for a live web address matching the business name.
+const dnsCache=new Map();let resolverTurn=0;
+const RESOLVERS=[d=>fetch(`https://cloudflare-dns.com/dns-query?name=${d}&type=A`,{headers:{accept:'application/dns-json'}}),d=>fetch(`https://dns.google/resolve?name=${d}&type=A`)];
+function nameWords(s){return String(s||'').toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean)}
+function domainGuesses(name,town){
+  const full=nameWords(name).filter(w=>!LEGAL_WORDS.has(w)),short=full.filter(w=>!GENERIC_WORDS.has(w)),place=nameWords(town).join('');
+  const f=full.join(''),s=short.join(''),out=[];
+  const add=(base,tlds)=>{if(base.replace(/-/g,'').length>=4&&base.length<=63)tlds.forEach(t=>out.push(base+t))};
+  add(f,['.co.uk','.com','.uk']);
+  if(place&&!f.includes(place))add(f+place,['.co.uk']);
+  if(s!==f&&s.length>=6){add(s,['.co.uk','.com']);if(place&&!s.includes(place))add(s+place,['.co.uk'])}
+  if(full.length>1)add(full.join('-'),['.co.uk']);
+  return[...new Set(out)].slice(0,8);
 }
 function resolves(domain){
   if(!dnsCache.has(domain))dnsCache.set(domain,(async()=>{
-    const lookups=[()=>fetch(`https://cloudflare-dns.com/dns-query?name=${domain}&type=A`,{headers:{accept:'application/dns-json'}}),()=>fetch(`https://dns.google/resolve?name=${domain}&type=A`)];
-    for(const lookup of lookups){
-      try{const res=await lookup();if(!res.ok)continue;const data=await res.json();if(data.Status===3)return false;if(data.Status===0)return(data.Answer||[]).some(a=>a.type===1||a.type===5)}catch(e){}
+    const first=resolverTurn++%2;
+    for(const i of[first,1-first]){
+      try{const res=await RESOLVERS[i](domain);if(!res.ok)continue;const data=await res.json();if(data.Status===3)return false;if(data.Status===0)return(data.Answer||[]).some(a=>a.type===1||a.type===5)}catch(e){}
     }
     return null;
   })());
   return dnsCache.get(domain);
 }
 async function checkWebsite(lead){
-  for(const domain of domainGuesses(lead.name)){if(await resolves(domain)){lead.web={state:'possible',domain};return}}
   lead.web={state:'none'};
+  for(const domain of domainGuesses(lead.name,lead.town)){if(await resolves(domain)){lead.web={state:'possible',domain};break}}
+  lead.checkVersion=CHECK_VERSION;
 }
-function queueCheck(lead){checkQueue.push(lead);pumpChecks()}
-function pumpChecks(){while(activeChecks<6&&checkQueue.length){const lead=checkQueue.shift();activeChecks++;checkWebsite(lead).finally(()=>{activeChecks--;refreshCard(lead);persistSoon();pumpChecks()})}}
+// Re-check companies still waiting to be called that were added before the stronger check existed.
+async function cleanUpList(){
+  const todo=state.leads.filter(l=>l.status==='todo'&&l.checkVersion!==CHECK_VERSION);if(!todo.length)return;
+  await mapLimit(todo,10,checkWebsite);
+  const withSite=todo.filter(l=>l.web.state==='possible'&&l.status==='todo'&&state.leads.includes(l));
+  if(withSite.length){
+    state.leads=state.leads.filter(l=>!withSite.includes(l));
+    toast(`Removed ${withSite.length} ${withSite.length===1?'company':'companies'} from To call that look like they have a website`,()=>{state.leads.push(...withSite);persist();render()});
+  }
+  persist();render();
+}
 
 // Rendering
 function flagHtml(l){if(l.web?.state==='possible')return'<span class="badge warn">May have a website</span>';if(l.social)return'<span class="badge good">Social page only</span>';if(l.web?.state==='checking')return'<span class="badge muted">Checking website…</span>';return'<span class="badge good">No website</span>'}
@@ -172,9 +204,8 @@ function stampText(l){if(l.status==='todo')return'Added '+when(l.addedAt);if(l.s
 function cardHtml(l){
   const facts=[l.rating?`★ ${l.rating} · ${l.reviews} Google review${l.reviews===1?'':'s'}`:'No Google reviews yet',hoursToday(l.hours)].filter(Boolean).join(' · ');
   const links=[l.mapsUrl&&`<a href="${esc(l.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>`,l.social&&`<a href="${esc(l.social)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(l.social))}</a>`,l.web?.state==='possible'&&`<a href="https://${esc(l.web.domain)}" target="_blank" rel="noopener noreferrer">Check ${esc(l.web.domain)}</a>`,`<a href="${esc(googleSearchUrl(l))}" target="_blank" rel="noopener">Search Google</a>`].filter(Boolean).join('');
-  return`<article class="card" data-card="${esc(l.id)}"><div class="card-top"><div><h3>${esc(l.name)}</h3><div class="who">${esc(l.type)} in ${esc(l.town)}</div></div><span class="flag-wrap">${flagHtml(l)}</span></div><a class="phone" href="${esc(telHref(l.phone))}">📞 ${esc(l.phone)}</a><div class="facts">${esc(facts)}</div>${l.address?`<div class="addr">${esc(l.address)}</div>`:''}<div class="links">${links}</div><textarea class="notes" data-notes="${esc(l.id)}" rows="1" maxlength="500" placeholder="Notes: who you spoke to, when to call back…" aria-label="Notes for ${esc(l.name)}">${esc(l.notes)}</textarea><div class="card-actions">${ACTIONS[l.status].map(([to,label,cls])=>`<button class="btn ${cls}" data-move="${to}" data-id="${esc(l.id)}">${label}</button>`).join('')}</div><div class="stamp"><span>${esc(stampText(l))}</span><button class="btn link" data-remove="${esc(l.id)}">Remove</button></div></article>`;
+  return`<article class="card" data-card="${esc(l.id)}"><div class="card-top"><div><h3>${esc(l.name)}</h3><div class="who">${esc(l.type)} in ${esc(l.town)}</div></div><span class="flag-wrap">${flagHtml(l)}</span></div><a class="phone" href="${esc(telHref(l.phone))}">📞 ${esc(l.phone)}</a><div class="facts">${esc(facts)}</div>${l.address?`<div class="addr">${esc(l.address)}</div>`:''}<div class="links">${links}</div><textarea class="notes" data-notes="${esc(l.id)}" rows="1" maxlength="500" placeholder="Notes: who you spoke to, when to call back…" aria-label="Notes for ${esc(l.name)}">${esc(l.notes)}</textarea><div class="card-actions">${ACTIONS[l.status].map(([to,label,cls])=>`<button class="btn ${cls}" data-move="${to}" data-id="${esc(l.id)}">${label}</button>`).join('')}</div><div class="stamp"><span>${esc(stampText(l))}</span><button class="btn link" data-remove="${esc(l.id)}">Has a website? Remove</button></div></article>`;
 }
-function refreshCard(l){const card=document.querySelector(`[data-card="${CSS.escape(l.id)}"]`);if(!card)return;if(card.contains(document.activeElement))card.querySelector('.flag-wrap').innerHTML=flagHtml(l);else card.outerHTML=cardHtml(l)}
 function renderTabs(){const counts={};state.leads.forEach(l=>counts[l.status]=(counts[l.status]||0)+1);$('tabs').innerHTML=Object.entries(SECTIONS).map(([k,s])=>`<button class="tab${k===tab?' active':''}" role="tab" aria-selected="${k===tab}" data-tab="${k}">${s.label} <span class="count">${counts[k]||0}</span></button>`).join('')}
 function render(){
   renderTabs();
@@ -197,7 +228,7 @@ function move(id,to){
   toast(again?`No answer ×${l.attempts} logged for ${l.name}`:`${l.name} moved to ${SECTIONS[to].label}`,()=>{Object.assign(l,before);persist();render()});
 }
 function removeLead(id){const i=state.leads.findIndex(x=>x.id===id);if(i<0)return;const[l]=state.leads.splice(i,1);persist();render();toast(`Removed ${l.name}`,()=>{state.leads.splice(i,0,l);persist();render()})}
-function toast(text,onUndo){$('toastText').textContent=text;undoFn=onUndo||null;$('toastUndo').hidden=!onUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000)}
+function toast(text,onUndo){$('toastText').textContent=text;undoFn=onUndo||null;$('toastUndo').hidden=!onUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},onUndo?8000:5000)}
 function undo(){if(undoFn)undoFn();undoFn=null;$('toast').hidden=true}
 
 // Data
@@ -216,7 +247,7 @@ async function restoreBackup(file){
     const leads=data.leads.filter(validLead);
     if(!confirm(`Replace your current list with this backup (${leads.length} companies)?`))return;
     state={leads,seen:Array.isArray(data.seen)?data.seen:[]};seen=new Set([...state.seen,...leads.map(l=>l.id)]);
-    persist();render();leads.filter(l=>l.web?.state==='checking').forEach(queueCheck);toast('Backup restored.');
+    persist();render();toast('Backup restored.');cleanUpList();
   }catch(e){alert('That backup file is not valid.')}
 }
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -231,13 +262,12 @@ document.addEventListener('click',e=>{
   else if(t.dataset.move)move(t.dataset.id,t.dataset.move);
   else removeLead(t.dataset.remove);
 });
-document.addEventListener('input',e=>{const id=e.target.dataset?.notes;if(!id)return;const l=state.leads.find(x=>x.id===id);if(l){l.notes=e.target.value;l.notesAt=new Date().toISOString();persistSoon()}});
+document.addEventListener('input',e=>{const id=e.target.dataset?.notes;if(!id)return;const l=state.leads.find(x=>x.id===id);if(l){l.notes=e.target.value;persistSoon()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 addEventListener('pagehide',persist);
 
 $('typeChoice').innerHTML='<option value="">Any type (random)</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(cap(t))}</option>`).join('');
 $('townIdeas').innerHTML=TOWNS.map(t=>`<option value="${esc(t)}">`).join('');
 if(SECTIONS[readKey(TAB_KEY)])tab=readKey(TAB_KEY);
-render();updateAddButton();
-state.leads.filter(l=>l.web?.state==='checking').forEach(queueCheck);
+render();updateAddButton();cleanUpList();
 </script></body></html>
