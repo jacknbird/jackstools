@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad Tracker — Jacks Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;min-height:100%;background:#e8f4f8;color:#1a3a4a;font-family:"DM Sans",sans-serif}button,input,select{font:inherit}
+.topbar{display:flex;align-items:center;gap:13px;padding:12px 28px;border-bottom:1px solid #b0d4e3;background:#f0faff;position:sticky;top:0;z-index:8}
+.back,.btn{border:1px solid #b0d4e3;background:#e8f4f8;color:#3a7a9a;border-radius:7px;padding:8px 12px;text-decoration:none;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover,.back:hover{background:#dff0f8;color:#1a3a4a}.btn.primary{background:#2a7fa5;color:#fff;border-color:#2a7fa5}.btn.primary:hover{background:#236f92;color:#fff}.btn.danger{color:#a83d3d}.btn.small{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+.title{font-size:18px;font-weight:500}.title span{color:#2a7fa5}
+.page{max-width:1080px;margin:0 auto;padding:28px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px}.hero h1{font-family:"DM Serif Display",serif;font-size:34px;font-weight:400;margin:0 0 5px}.hero p{margin:0;color:#5a8a9a;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panel{background:#f0faff;border:1px solid #c8e8f4;border-radius:12px;padding:18px;margin-bottom:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.section-head h2{font-size:15px;font-weight:500;margin:0}.section-head p{margin:2px 0 0;font-size:12px;color:#7aaab8}
+.status{border-radius:12px;padding:18px 20px;margin-bottom:16px;border:1px solid #c8e8f4;background:#f0faff;display:flex;gap:16px;align-items:center}
+.status .icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#dff0f8}
+.status h2{margin:0 0 3px;font-size:19px;font-weight:500}.status p{margin:0;font-size:13px;color:#5a8a9a;line-height:1.5}
+.status.good{background:#effaf3;border-color:#bfe5cc}.status.good .icon{background:#d6f2e0}
+.status.warn{background:#fff8ec;border-color:#f0d7a8}.status.warn .icon{background:#fdebc8}
+.status.bad{background:#fdf0f0;border-color:#efc3c3}.status.bad .icon{background:#f9dcdc}.status.bad h2{color:#a83d3d}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:#f0faff;border:1px solid #c8e8f4;border-radius:11px;padding:15px;min-width:0}.stat-label{font-size:11px;color:#7aaab8;margin-bottom:5px}.stat-value{font-size:24px;font-weight:500}.stat-sub{font-size:11px;color:#7aaab8;margin-top:4px}
+.bar{height:14px;border-radius:8px;background:#dceef5;overflow:hidden}.bar-fill{height:100%;background:#2a7fa5;border-radius:8px;transition:width .3s}.bar-fill.warn{background:#d9962b}.bar-fill.bad{background:#c45050}
+.bar-legend{display:flex;justify-content:space-between;font-size:11px;color:#7aaab8;margin-top:6px}
+.timeline{position:relative;height:58px;margin:18px 6px 4px}.timeline .line{position:absolute;left:0;right:0;top:12px;height:2px;background:#c8e8f4}
+.mark{position:absolute;top:5px;font-size:11px;color:#5a8a9a;white-space:nowrap;transform:translateX(-50%);text-align:center}.mark i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px;border:3px solid #f0faff;box-shadow:0 0 0 1px #b0d4e3}
+.mark.first{transform:none;text-align:left}.mark.first i{margin-left:0}.mark.last{transform:translateX(-100%);text-align:right}.mark.last i{margin-right:0}
+.mark.today i{background:#2a7fa5}.mark.ask i{background:#d9962b}.mark.out i{background:#c45050}.mark b{display:block;color:#1a3a4a;font-weight:500}
+.batch{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
+.big-number{font-size:30px;font-weight:500;margin:4px 0}.muted{color:#7aaab8;font-size:12px}
+.segmented{display:flex;gap:4px;flex-wrap:wrap}.segmented .btn.active{background:#2a7fa5;color:#fff;border-color:#2a7fa5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:center;gap:6px;background:#e8f4f8;border:1px solid #b0d4e3;border-radius:20px;padding:4px 6px 4px 11px;font-size:12px}.chip.plain{padding-right:11px}.chip button{border:0;background:transparent;color:#7aaab8;cursor:pointer;font-size:14px;line-height:1;padding:0 3px}.chip button:hover{color:#a83d3d}
+.split{border-top:1px solid #dceef5;margin-top:12px;padding-top:12px;font-size:13px}.split-row{display:flex;justify-content:space-between;padding:3px 0}
+.camps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.camp{border:1px solid #c8e8f4;border-radius:11px;padding:14px;background:#f7fcfe;min-width:0}.camp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.camp h3{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}.camp .game{font-size:11px;color:#7aaab8;margin-top:2px}
+.pill{font-size:10px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 8px;background:#d6f2e0;color:#1a7a3a;white-space:nowrap}.pill.off{background:#e8eef1;color:#6a8a98}
+.camp-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.camp-nums div{font-size:11px;color:#7aaab8}.camp-nums b{display:block;font-size:17px;font-weight:500;color:#1a3a4a;margin-top:2px}
+.camp-actions{display:flex;gap:6px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{font-size:11px;color:#7aaab8;font-weight:500;text-align:left;padding:8px;border-bottom:1px solid #b0d4e3}.table td{padding:8px;border-bottom:1px solid #dceef5}.table .number{text-align:right;white-space:nowrap}
+.empty{text-align:center;color:#7aaab8;padding:28px 15px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;color:#5a8a9a}.input{border:1px solid #b0d4e3;background:#e8f4f8;color:#1a3a4a;border-radius:7px;padding:8px 10px;min-width:0;width:100%}.input:focus{outline:2px solid #7abcd4;outline-offset:1px}
+.modal-bg{position:fixed;inset:0;background:rgba(26,58,74,.25);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}.modal{width:480px;max-width:100%;max-height:90vh;overflow:auto;background:#f0faff;border:1px solid #b0d4e3;border-radius:13px;padding:22px;box-shadow:0 18px 50px rgba(20,60,80,.18)}.modal h3{margin:0 0 4px;font-size:17px}.modal>p{font-size:12px;color:#7aaab8;margin:0 0 16px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid .wide{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}.modal-actions .left{margin-right:auto}
+.notice{font-size:12px;min-height:18px;color:#a83d3d;margin-top:8px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.history{margin-top:14px;font-size:12px}.history-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #dceef5;gap:8px}
+.sync-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed #9ccbe0;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:12px;color:#5a8a9a;line-height:1.5}.sync-box>div{flex:1;min-width:220px}.sync-box b{color:#1a3a4a;font-weight:500}
+.bookmarklet{display:inline-flex;align-items:center;gap:6px;background:#1a3a4a;color:#fff;border-radius:8px;padding:9px 14px;text-decoration:none;font-size:13px;cursor:grab;white-space:nowrap}
+.linkish{border:0;background:none;color:#2a7fa5;cursor:pointer;padding:0;font-size:inherit;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1a3a4a;color:#fff;border-radius:9px;padding:10px 16px;font-size:13px;display:none;z-index:40;box-shadow:0 8px 24px rgba(20,60,80,.25);max-width:calc(100% - 32px);text-align:center}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;font-size:12px;color:#7aaab8}
+@media(max-width:760px){.page{padding:18px 16px}.hero{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.batch{grid-template-columns:1fr}.topbar{padding:10px 16px}.status{align-items:flex-start}}
+@media(max-width:430px){.stat-value{font-size:20px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.hero .actions{width:100%}.hero .actions .btn{flex:1}.camps{grid-template-columns:1fr}.mark span{display:none}.foot{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="topbar"><a href="index.html" class="back">← Home</a><div class="title">Ad <span>Tracker</span></div></header>
+<main class="page">
+  <div class="hero">
+    <div><h1>Roblox ad money, in and out.</h1><p>Log the money everyone sends, sync the ad spend from Roblox, and see when the next batch is due.</p></div>
+    <div class="actions"><button class="btn" onclick="copyUpdate()">Copy update for friends</button><button class="btn primary" onclick="openMoney()">+ Add money</button></div>
+  </div>
+
+  <section class="status" id="statusBox"><div class="icon" id="statusIcon">💸</div><div><h2 id="statusTitle">Add your budget to start</h2><p id="statusText"></p></div></section>
+
+  <section class="stats" aria-label="Budget summary">
+    <div class="stat"><div class="stat-label">Budget (money in)</div><div class="stat-value" id="statIn">£0</div><div class="stat-sub" id="statInSub">0 payments</div></div>
+    <div class="stat"><div class="stat-label">Spent on ads</div><div class="stat-value" id="statSpent">£0</div><div class="stat-sub" id="statSpentSub">—</div></div>
+    <div class="stat"><div class="stat-label" id="statLeftLabel">Left</div><div class="stat-value" id="statLeft">£0</div><div class="stat-sub" id="statLeftSub">—</div></div>
+    <div class="stat"><div class="stat-label">Spending per day</div><div class="stat-value" id="statRate">£0</div><div class="stat-sub" id="statRateSub">—</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>Budget used</h2><span class="muted" id="barPct"></span></div>
+    <div class="bar"><div class="bar-fill" id="barFill" style="width:0"></div></div>
+    <div class="bar-legend"><span id="barSpent">£0 spent</span><span id="barIn">of £0</span></div>
+    <div class="timeline" id="timeline" hidden></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><div><h2>Next batch</h2><p>How much to ask for so the ads keep running.</p></div><div class="segmented" id="batchDays"></div></div>
+    <div class="batch">
+      <div>
+        <div class="muted" id="batchLabel"></div>
+        <div class="big-number" id="batchAmount">£0</div>
+        <div class="muted" id="batchDue">—</div>
+        <div class="split" id="split"></div>
+      </div>
+      <div>
+        <div class="field"><label for="newPerson">People who chip in (the batch is split evenly)</label>
+          <div style="display:flex;gap:6px"><input id="newPerson" class="input" maxlength="30" placeholder="Add a name" onkeydown="if(event.key==='Enter')addPerson()"><button class="btn" onclick="addPerson()">Add</button></div></div>
+        <div class="chips" id="people"></div>
+        <div class="field" style="margin-top:14px"><label for="leadDays">Ask for money this many days before it runs out</label>
+          <select id="leadDays" class="input" onchange="state.leadDays=Number(this.value);persist();render()"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><div><h2>Ad campaigns</h2><p id="campsSub">Between syncs, spend keeps counting up at each campaign's daily rate.</p></div><button class="btn small" onclick="openCampaign()">+ Add by hand</button></div>
+    <div class="camps" id="camps"></div>
+    <div class="sync-box">
+      <a class="bookmarklet" id="bookmarklet" href="#" title="Drag me to your bookmarks bar">⟳ Sync ad spend</a>
+      <div><b>Sync from Roblox:</b> drag the dark button onto your bookmarks bar (once). Then open <a href="https://create.roblox.com/advertise/manage" target="_blank" rel="noopener">Roblox Ads Manager</a>, click the bookmark, and you'll come back here with the latest spend for <span id="gamesCount">your games</span>. <button class="linkish" onclick="editGames()">Change games</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><div><h2>Money in</h2><p>Every batch you've been sent, including your own money.</p></div><button class="btn small" onclick="openMoney()">+ Add money</button></div>
+    <div class="chips" id="totalsByPerson" style="margin:0 0 10px"></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>From</th><th class="number">Amount</th><th>Note</th><th></th></tr></thead><tbody id="moneyBody"></tbody></table></div>
+    <div id="moneyEmpty" class="empty" hidden>No money logged yet. Add the first batch.</div>
+  </section>
+
+  <div class="foot">
+    <span id="fxText"></span>
+    <select id="currency" class="btn small" onchange="setCurrency(this.value)" aria-label="Budget currency"><option value="GBP">£ GBP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select>
+    <button class="btn small" id="restoreHidden" onclick="restoreHiddenCampaigns()" hidden>Show hidden campaigns</button>
+    <button class="btn small" onclick="downloadBackup()">Backup data</button>
+    <label class="btn small" for="restoreFile">Restore backup<input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(this.files[0])"></label>
+  </div>
+</main>
+
+<div class="modal-bg" id="moneyModal" onclick="if(event.target===this)closeModal('moneyModal')"><div class="modal">
+  <h3 id="moneyTitle">Add money</h3><p>Money someone sent you for the ads. Include your own money too.</p>
+  <div class="form-grid">
+    <div class="field"><label for="moneyWho">From</label><select id="moneyWho" class="input" onchange="moneyNewWrap.hidden=this.value!=='__new'"></select></div>
+    <div class="field"><label for="moneyDate">Date</label><input id="moneyDate" type="date" class="input"></div>
+    <div class="field wide" id="moneyNewWrap" hidden><label for="moneyNew">New person's name</label><input id="moneyNew" class="input" maxlength="30"></div>
+    <div class="field"><label for="moneyAmount" id="moneyAmountLabel">Amount</label><input id="moneyAmount" type="number" min="0" step="0.01" inputmode="decimal" class="input" placeholder="25"></div>
+    <div class="field"><label for="moneyNote">Note (optional)</label><input id="moneyNote" class="input" maxlength="80" placeholder="Batch 2"></div>
+  </div>
+  <div class="notice" id="moneyNotice"></div>
+  <div class="modal-actions"><button class="btn danger left" id="moneyDelete" onclick="deleteMoney()">Delete</button><button class="btn" onclick="closeModal('moneyModal')">Cancel</button><button class="btn primary" onclick="saveMoney()">Save</button></div>
+</div></div>
+
+<div class="modal-bg" id="campModal" onclick="if(event.target===this)closeModal('campModal')"><div class="modal">
+  <h3 id="campTitle">Add campaign</h3><p id="campIntro"></p>
+  <div class="form-grid">
+    <div class="field wide"><label for="campName">Campaign name</label><input id="campName" class="input" maxlength="80" placeholder="Hatch to Fight ads"></div>
+    <div class="field"><label for="campSpent" id="campSpentLabel">Total spent so far</label><input id="campSpent" type="number" min="0" step="0.01" inputmode="decimal" class="input" placeholder="0"></div>
+    <div class="field"><label for="campDaily" id="campDailyLabel">Daily budget</label><input id="campDaily" type="number" min="0" step="0.01" inputmode="decimal" class="input" placeholder="10"></div>
+    <div class="field wide"><label for="campUrl">Ads Manager link (optional)</label><input id="campUrl" class="input" placeholder="https://create.roblox.com/advertise/manage?universeId=…"></div>
+    <label class="check wide"><input type="checkbox" id="campRunning" checked> Running right now</label>
+  </div>
+  <div class="history" id="campHistory"></div>
+  <div class="notice" id="campNotice"></div>
+  <div class="modal-actions"><button class="btn danger left" id="campDelete" onclick="deleteCampaign()">Delete</button><button class="btn" onclick="closeModal('campModal')">Cancel</button><button class="btn primary" onclick="saveCampaign()">Save</button></div>
+</div></div>
+
+<div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+<script>
+const SYNC_KEY='jt_ad_tracker_sync';
+// A sync from the bookmarklet arrives in the URL hash. Keep it before the password gate can redirect away.
+if(location.hash.startsWith('#sync=')){try{localStorage.setItem(SYNC_KEY,decodeURIComponent(location.hash.slice(6)))}catch(e){}history.replaceState(null,'',location.pathname)}
+const LOCKED=sessionStorage.getItem('jt_unlocked')!=='1';
+if(LOCKED){sessionStorage.setItem('jt_next','ad-tracker.html');window.location.href='index.html'}
+
+const STORAGE='jt_ad_tracker_v1',DAY=864e5,BATCH_OPTIONS=[[7,'1 week'],[14,'2 weeks'],[30,'1 month']];
+const DEFAULTS={currency:'GBP',adsCurrency:'USD',fx:{rate:0.76,date:''},leadDays:3,batchDays:14,people:['Jack'],campaigns:[],money:[],hidden:[],universes:['10768001644','10766846122']};
+let state=loadState(),editingMoney=null,editingCamp=null;
+
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE));if(s&&Array.isArray(s.campaigns)&&Array.isArray(s.money))return{...DEFAULTS,...s}}catch(e){}return structuredClone(DEFAULTS)}
+function persist(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function fmt(n,cur,dp=2){return new Intl.NumberFormat(cur==='USD'?'en-US':'en-GB',{style:'currency',currency:cur,minimumFractionDigits:dp,maximumFractionDigits:dp}).format(Number(n)||0)}
+function money(n,dp=2){return fmt(n,state.currency,dp)}
+function adsMoney(n){return fmt(n,state.adsCurrency)}
+function symbol(cur=state.currency){return fmt(0,cur,0).replace(/[\d\s.,]/g,'')}
+function rate(){return state.currency===state.adsCurrency?1:state.fx.rate}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function dateLabel(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function dayLabel(t){return new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<36)return h+' h ago';return Math.round(h/24)+' days ago'}
+function daysText(d){if(d<1){const h=Math.max(1,Math.round(d*24));return h+(h===1?' hour':' hours')}const n=Math.floor(d);return n+(n===1?' day':' days')}
+function batchName(d){return(BATCH_OPTIONS.find(o=>o[0]===d)||[0,d+' days'])[1]}
+
+// ---- maths (campaign figures are in the ads currency; totals are converted to the budget currency) ----
+function visibleCampaigns(){return state.campaigns.filter(c=>!c.robloxId||!state.hidden.includes(c.robloxId))}
+function lastSnap(c){return c.snaps[c.snaps.length-1]||{t:Date.now(),spent:0}}
+// Daily spend: Roblox's own recent average if synced, else measured from saved updates (needs ~1 day of history), else the daily budget.
+function campRate(c){
+  if(!c.running)return{value:0,source:'paused'};
+  if(c.avgDaily>0)return{value:c.avgDaily,source:'roblox'};
+  const s=c.snaps,last=s[s.length-1];
+  if(s.length>=2){
+    let base=s.find(x=>last.t-x.t>=20*36e5&&last.t-x.t<=14*DAY);
+    if(!base)for(let i=s.length-2;i>=0;i--)if(last.t-s[i].t>=20*36e5){base=s[i];break}
+    if(base){const r=(last.spent-base.spent)/((last.t-base.t)/DAY);if(r>0)return{value:r,source:'measured'}}
+  }
+  return c.dailyBudget?{value:c.dailyBudget,source:'budget'}:{value:0,source:'none'};
+}
+function campSpentNow(c){const l=lastSnap(c);return l.spent+campRate(c).value*Math.max(0,Date.now()-l.t)/DAY}
+function totals(){
+  const camps=visibleCampaigns(),fx=rate();
+  const moneyIn=state.money.reduce((s,m)=>s+m.amount,0);
+  const knownAds=camps.reduce((s,c)=>s+lastSnap(c).spent,0),spentAds=camps.reduce((s,c)=>s+campSpentNow(c),0),rateAds=camps.reduce((s,c)=>s+campRate(c).value,0);
+  const spent=spentAds*fx,dayRate=rateAds*fx,left=moneyIn-spent;
+  const runOut=dayRate>0&&left>0?Date.now()+left/dayRate*DAY:null;
+  const askBy=runOut?runOut-state.leadDays*DAY:null;
+  const lastUpdate=camps.length?Math.max(...camps.map(c=>lastSnap(c).t)):0;
+  return{camps,moneyIn,knownAds,spentAds,spent,rateAds,rate:dayRate,left,runOut,askBy,lastUpdate};
+}
+function nextBatch(t){
+  const cover=t.rate*state.batchDays,debt=Math.max(0,-t.left);
+  const people=state.people.length?state.people:['You'];
+  // Round up to £5, then to whole pounds each, so nobody has to send pennies.
+  const each=Math.ceil((cover+debt>0?Math.ceil((cover+debt)/5)*5:0)/people.length);
+  return{amount:each*people.length,debt,people,each};
+}
+
+// ---- render ----
+function render(){
+  const t=totals(),b=nextBatch(t),now=Date.now(),stale=t.lastUpdate&&now-t.lastUpdate>2*DAY;
+  leadDays.value=String(state.leadDays);currency.value=state.currency;
+  statIn.textContent=money(t.moneyIn);statInSub.textContent=`${state.money.length} payment${state.money.length===1?'':'s'}`;
+  statSpent.textContent=money(t.spent);
+  const adsNote=state.currency!==state.adsCurrency?adsMoney(t.spentAds)+' · ':'';
+  statSpentSub.textContent=!t.camps.length?'No campaigns yet':t.spentAds-t.knownAds>0.005?`${adsNote}estimated since sync ${ago(t.lastUpdate)}`:`${adsNote}synced ${ago(t.lastUpdate)}`;
+  statLeftLabel.textContent=t.left<0?'Over budget by':'Left';statLeft.textContent=money(Math.abs(t.left));statLeft.style.color=t.left<0?'#a83d3d':t.askBy&&t.askBy<=now?'#a86a12':'';
+  statLeftSub.textContent=t.left<0?'Spent more than was sent':t.runOut?`Lasts about ${daysText((t.runOut-now)/DAY)}`:t.moneyIn?'Ads not spending':'—';
+  statRate.textContent=money(t.rate);
+  const sources=new Set(t.camps.filter(c=>c.running).map(c=>campRate(c).source));
+  statRateSub.textContent=!t.rate?'No ads running':sources.has('roblox')?'Average of the last few days':sources.has('measured')?'From your recent updates':'From the daily budgets';
+
+  let cls='',icon='💸',title='Add your budget to start',text='Sync your campaigns from Roblox (see "Ad campaigns" below), then add the money everyone has sent.';
+  if(t.left<0&&t.moneyIn>0){cls='bad';icon='🚨';title=`Over budget by ${money(-t.left)}`;text=`The ads have spent more than everyone has sent. Ask for the next batch now: ${money(b.amount,0)}${b.people.length>1?` (${money(b.each,0)} each)`:''}.`}
+  else if(t.moneyIn===0&&t.camps.length){cls='warn';icon='💰';title='No budget logged yet';text=`The ads have spent ${money(t.spent)} so far. Add the money you've been sent (including your own) so the tracker can compare.`}
+  else if(t.moneyIn>0&&!t.camps.length){icon='📣';title=`${money(t.moneyIn)} in the pot`;text='Now sync your campaigns from Roblox so the tracker can count the spend.'}
+  else if(t.runOut){
+    if(t.askBy<=now){cls='warn';icon='⏰';title='Ask for the next batch now';text=`The money runs out around ${dayLabel(t.runOut)} (about ${daysText((t.runOut-now)/DAY)} left). Ask for ${money(b.amount,0)}${b.people.length>1?` — ${money(b.each,0)} each`:''}.`}
+    else{cls='good';icon='✅';title=`Money lasts until about ${dayLabel(t.runOut)}`;text=`Ask for the next batch by ${dayLabel(t.askBy)} — that's in ${daysText((t.askBy-now)/DAY)}.`}
+  }else if(t.moneyIn>0){cls='good';icon='⏸️';title=`${money(t.left)} left`;text='No ads are running right now, so the money isn\'t going down.'}
+  if(stale)text+=` Last sync was ${ago(t.lastUpdate)}, so these numbers are estimates — sync again for exact ones.`;
+  statusBox.className='status '+cls;statusIcon.textContent=icon;statusTitle.textContent=title;statusText.textContent=text;
+
+  const pct=t.moneyIn>0?t.spent/t.moneyIn*100:(t.spent>0?100:0);
+  barFill.style.width=Math.min(100,pct)+'%';barFill.className='bar-fill'+(pct>=100?' bad':t.askBy&&t.askBy<=now?' warn':'');
+  barPct.textContent=t.moneyIn>0?Math.round(pct)+'% used':'';barSpent.textContent=money(t.spent)+' spent';barIn.textContent='of '+money(t.moneyIn);
+  timeline.hidden=!t.runOut;
+  if(t.runOut){
+    const span=t.runOut-now,marks=[['today',now,'Today','Now']];
+    if(t.askBy>now)marks.push(['ask',t.askBy,'Ask by',dayLabel(t.askBy)]);
+    marks.push(['out',t.runOut,'Runs out',dayLabel(t.runOut)]);
+    timeline.innerHTML='<div class="line"></div>'+marks.map(([k,x,label,d],i)=>`<div class="mark ${k} ${i===0?'first':i===marks.length-1?'last':''}" style="left:${Math.max(0,Math.min(100,(x-now)/span*100))}%"><i></i><b>${label}</b><span>${d}</span></div>`).join('');
+  }
+
+  batchDays.innerHTML=BATCH_OPTIONS.map(([d,label])=>`<button class="btn small ${state.batchDays===d?'active':''}" onclick="state.batchDays=${d};persist();render()">${label}</button>`).join('');
+  batchLabel.textContent=`Covers ${batchName(state.batchDays)} of ads${b.debt>0?' + what you\'re already over':''}`;
+  batchAmount.textContent=money(b.amount,0);
+  batchDue.textContent=!t.rate?'Nothing to ask for while no ads are running.':t.left<0?'Due now — the ads are already over budget.':!t.askBy||t.askBy<=now?'Due now.':`Due by ${dayLabel(t.askBy)}.`;
+  split.innerHTML=b.people.length>1&&b.amount>0?b.people.map(p=>`<div class="split-row"><span>${esc(p)}</span><b style="font-weight:500">${money(b.each,0)}</b></div>`).join(''):'';
+  split.hidden=!split.innerHTML;
+  people.innerHTML=state.people.map((p,i)=>`<span class="chip">${esc(p)}<button title="Remove ${esc(p)}" aria-label="Remove ${esc(p)}" onclick="removePerson(${i})">×</button></span>`).join('')||'<span class="muted">Add yourself and your friends.</span>';
+
+  const conv=state.currency!==state.adsCurrency;
+  campsSub.textContent=t.camps.length?`Between syncs, spend keeps counting up at each campaign's daily rate.${conv?` Roblox charges in ${state.adsCurrency}; shown here in ${state.currency}.`:''}`:'Nothing here yet. Use the Sync button below to bring your campaigns in from Roblox.';
+  const order=c=>c.running?0:1;
+  camps.innerHTML=t.camps.slice().sort((a,b)=>order(a)-order(b)||campSpentNow(b)-campSpentNow(a)).map(c=>{const r=campRate(c),l=lastSnap(c),spentNow=campSpentNow(c),label=c.status||(c.running?'Running':'Paused');return`<div class="camp">
+    <div class="camp-top"><div><h3>${esc(c.name)}</h3><div class="game">${c.game?esc(c.game)+' · ':''}${c.robloxId?'synced':'updated'} ${ago(l.t)}</div></div><span class="pill ${c.running?'':'off'}">${esc(label)}</span></div>
+    <div class="camp-nums"><div>Spent so far<b>${money(spentNow*rate())}</b>${conv?adsMoney(spentNow):''}</div><div>Per day<b>${money(r.value*rate())}</b>${c.dailyBudget?`${adsMoney(c.dailyBudget)} budget`:''}</div></div>
+    <div class="camp-actions">${c.robloxId?'':`<button class="btn small primary" onclick="openCampaign('${c.id}')">Update spend</button>`}${c.url?`<a class="btn small" href="${esc(c.url)}" target="_blank" rel="noopener">Open in Roblox ↗</a>`:''}<button class="btn small" onclick="openCampaign('${c.id}')">${c.robloxId?'Details':'Edit'}</button></div></div>`}).join('')||'';
+  camps.hidden=!t.camps.length;
+  bookmarklet.href=bookmarkletHref();gamesCount.textContent=state.universes.length===1?'your game':`your ${state.universes.length} games`;
+  restoreHidden.hidden=!state.hidden.length;
+  fxText.textContent=conv?`$1 = ${money(state.fx.rate,4)}${state.fx.date?` (rate from ${dateLabel(state.fx.date)})`:''}`:'';
+
+  const byPerson={};state.money.forEach(m=>byPerson[m.who]=(byPerson[m.who]||0)+m.amount);
+  totalsByPerson.innerHTML=Object.entries(byPerson).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<span class="chip plain">${esc(p)} · <b style="font-weight:500">${money(v)}</b></span>`).join('');
+  const rows=state.money.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+  moneyEmpty.hidden=rows.length>0;
+  moneyBody.innerHTML=rows.map(m=>`<tr><td>${dateLabel(m.date)}</td><td>${esc(m.who)}</td><td class="number">${money(m.amount)}</td><td>${esc(m.note)||'—'}</td><td class="number"><button class="btn small" onclick="openMoney('${m.id}')">Edit</button></td></tr>`).join('');
+}
+
+// ---- people ----
+function addPerson(){const n=newPerson.value.trim();if(!n||state.people.some(p=>p.toLowerCase()===n.toLowerCase()))return;state.people.push(n);newPerson.value='';persist();render()}
+function removePerson(i){state.people.splice(i,1);persist();render()}
+
+// ---- money in ----
+function openMoney(id=null){
+  editingMoney=id;const m=state.money.find(x=>x.id===id);
+  const names=[...new Set([...state.people,...state.money.map(x=>x.who)])];
+  moneyWho.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="__new">+ Someone new…</option>';
+  moneyWho.value=m?.who||names[0]||'__new';moneyNewWrap.hidden=moneyWho.value!=='__new';moneyNew.value='';
+  moneyDate.value=m?.date||today();moneyAmount.value=m?.amount??'';moneyNote.value=m?.note||'';
+  moneyAmountLabel.textContent=`Amount (${symbol()})`;moneyTitle.textContent=m?'Edit money':'Add money';moneyDelete.hidden=!m;moneyNotice.textContent='';
+  openModal('moneyModal');setTimeout(()=>moneyAmount.focus(),50);
+}
+function saveMoney(){
+  let who=moneyWho.value==='__new'?moneyNew.value.trim():moneyWho.value;const amount=Number(moneyAmount.value);
+  if(!who){moneyNotice.textContent='Who sent it?';return}
+  if(!moneyDate.value||!Number.isFinite(amount)||amount<=0){moneyNotice.textContent='Enter the date and an amount above zero.';return}
+  const known=state.people.find(p=>p.toLowerCase()===who.toLowerCase());if(known)who=known;else state.people.push(who);
+  const old=state.money.find(x=>x.id===editingMoney);
+  const rec={id:old?.id||crypto.randomUUID(),created:old?.created||Date.now(),date:moneyDate.value,who,amount:Math.round(amount*100)/100,note:moneyNote.value.trim()};
+  if(old)Object.assign(old,rec);else state.money.push(rec);
+  persist();closeModal('moneyModal');render();toast(`${money(rec.amount)} from ${who} saved.`);
+}
+function deleteMoney(){if(!confirm('Delete this payment?'))return;state.money=state.money.filter(m=>m.id!==editingMoney);persist();closeModal('moneyModal');render()}
+
+// ---- campaigns ----
+function openCampaign(id=null){
+  editingCamp=id;const c=state.campaigns.find(x=>x.id===id),synced=!!c?.robloxId,sym=symbol(state.adsCurrency);
+  campTitle.textContent=c?c.name:'Add campaign by hand';
+  campIntro.textContent=synced?'This campaign syncs from Roblox, so its spend updates when you click your Sync bookmark.':c?'Type the latest "Spent" number from Roblox Ads Manager — the total for the whole campaign, not just today.':'Only needed for campaigns the Sync button can\'t see. Copy the numbers from Roblox Ads Manager.';
+  campName.value=c?.name||'';campSpent.value='';campSpent.placeholder=c?lastSnap(c).spent.toFixed(2):'0';campDaily.value=c?.dailyBudget||'';campUrl.value=c?.url||'';campRunning.checked=c?c.running:true;
+  campSpentLabel.textContent=c?`New total spent (${sym})`:`Total spent so far (${sym})`;campDailyLabel.textContent=`Daily budget (${sym})`;
+  [campName,campSpent,campDaily,campUrl,campRunning].forEach(el=>el.disabled=synced);
+  campDelete.textContent=synced?'Hide from tracker':'Delete';campDelete.hidden=!c;campNotice.textContent='';
+  campHistory.innerHTML=c&&c.snaps.length?'<div class="muted" style="margin-bottom:4px">Past updates</div>'+c.snaps.slice().reverse().slice(0,8).map(s=>`<div class="history-row"><span>${new Date(s.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span>${adsMoney(s.spent)}</span>${synced?'':`<button class="btn small danger" onclick="deleteSnap('${c.id}',${s.t})" ${c.snaps.length<2?'disabled':''}>Remove</button>`}</div>`).join(''):'';
+  openModal('campModal');if(!synced)setTimeout(()=>(c?campSpent:campName).focus(),50);
+}
+function saveCampaign(){
+  const c=state.campaigns.find(x=>x.id===editingCamp);if(c?.robloxId){closeModal('campModal');return}
+  const name=campName.value.trim(),spentRaw=campSpent.value.trim(),spent=Number(spentRaw),daily=Number(campDaily.value)||0;
+  if(!name){campNotice.textContent='Give the campaign a name.';return}
+  if(spentRaw&&(!Number.isFinite(spent)||spent<0)){campNotice.textContent='Spent must be a number.';return}
+  if(c){
+    if(spentRaw&&spent<lastSnap(c).spent-0.005&&!confirm(`That's less than last time (${adsMoney(lastSnap(c).spent)}). Save it anyway?`))return;
+    Object.assign(c,{name,dailyBudget:daily,url:campUrl.value.trim(),running:campRunning.checked,status:''});
+    if(spentRaw)c.snaps.push({t:Date.now(),spent});
+  }else state.campaigns.push({id:crypto.randomUUID(),name,dailyBudget:daily,url:campUrl.value.trim(),running:campRunning.checked,snaps:[{t:Date.now(),spent:spentRaw?spent:0}]});
+  persist();closeModal('campModal');render();toast('Campaign saved.');
+}
+function deleteSnap(id,t){const c=state.campaigns.find(x=>x.id===id);if(!c||c.snaps.length<2)return;c.snaps=c.snaps.filter(s=>s.t!==t);persist();openCampaign(id);render()}
+function deleteCampaign(){
+  const c=state.campaigns.find(x=>x.id===editingCamp);if(!c)return;
+  if(c.robloxId){if(!confirm('Hide this campaign? Its spend will stop counting towards the budget.'))return;state.hidden.push(c.robloxId)}
+  else{if(!confirm('Delete this campaign and its spend history?'))return;state.campaigns=state.campaigns.filter(x=>x.id!==c.id)}
+  persist();closeModal('campModal');render();
+}
+function restoreHiddenCampaigns(){state.hidden=[];persist();render();toast('Hidden campaigns are back.')}
+
+// ---- update message for the group chat ----
+function copyUpdate(){
+  const t=totals(),b=nextBatch(t),d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const lines=[`📣 Ad money update (${d})`,`Spent: ${money(t.spent)} of ${money(t.moneyIn)}`];
+  lines.push(t.left<0?`⚠️ We're ${money(-t.left)} over budget.`:`Left: ${money(t.left)}`);
+  if(t.rate>0)lines.push(`The ads spend about ${money(t.rate)} a day${t.runOut?`, so the money runs out around ${dayLabel(t.runOut)}`:''}.`);
+  if(b.amount>0)lines.push(`Next batch: ${money(b.amount,0)} for ${batchName(state.batchDays)}${b.people.length>1?` — ${money(b.each,0)} each (${b.people.join(', ')})`:''}.`,t.left<0||!t.askBy||t.askBy<=Date.now()?'Please send it as soon as you can 🙏':`Please send it by ${dayLabel(t.askBy)} 🙏`);
+  const text=lines.join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('Update copied — paste it to your friends.'),()=>prompt('Copy this message:',text));else prompt('Copy this message:',text);
+}
+
+// ---- sync from Roblox ----
+// Runs as a bookmarklet on create.roblox.com, signed in as Jack. It reads the same numbers Ads Manager shows
+// and comes back to the tracker with them in the URL hash. Must stay self-contained: it is serialised with toString().
+async function robloxAdSync(universes,tracker){
+  if(location.hostname!=='create.roblox.com'){alert('Open Roblox Ads Manager first (create.roblox.com/advertise), then click this bookmark again.');return}
+  const fromUrl=new URLSearchParams(location.search).get('universeId');
+  if(fromUrl&&!universes.includes(fromUrl))universes.push(fromUrl);
+  const DAY=864e5,now=Date.now(),today0=Math.floor(now/DAY)*DAY,iso=t=>new Date(t).toISOString(),ymd=t=>iso(t).slice(0,10);
+  let tok='';
+  async function post(url,body){
+    for(let i=0;i<3;i++){
+      const r=await fetch(url,{method:'POST',credentials:'include',headers:Object.assign({'Content-Type':'application/json'},tok?{'x-csrf-token':tok}:{}),body:JSON.stringify(body)});
+      if(r.status===403&&r.headers.get('x-csrf-token')){tok=r.headers.get('x-csrf-token');continue}
+      if(!r.ok)throw new Error('Roblox answered '+r.status);
+      return r.json();
+    }
+    throw new Error('Roblox refused the request');
+  }
+  async function spend(uid,granularity,start){
+    for(let i=0;i<12;i++){
+      const j=await post('https://apis.roblox.com/analytics-query-gateway/v1/metrics/resource/RESOURCE_TYPE_UNIVERSE/id/'+uid,{resourceType:'RESOURCE_TYPE_UNIVERSE',resourceId:String(uid),query:{metric:'AdsUATotalSpendMicroUsdDefaultViewByUniverse',granularity:granularity,breakdown:[{dimensions:['CampaignId']}],filter:[],startTime:iso(start),endTime:iso(today0+DAY)}});
+      if(j.operation&&j.operation.done){
+        const out={};
+        for(const v of (j.operation.queryResult&&j.operation.queryResult.values)||[])out[v.breakdownValue[0].value]=v.dataPoints.map(p=>({t:Date.parse(p.time),v:p.value/1e6}));
+        return out;
+      }
+      await new Promise(r=>setTimeout(r,1500));
+    }
+    throw new Error('Roblox took too long to answer');
+  }
+  document.body.style.cursor='progress';
+  try{
+    const names={},campaigns=[];
+    try{const g=await (await fetch('https://games.roblox.com/v1/games?universeIds='+universes.join(','))).json();for(const x of g.data||[])names[x.id]=x.name}catch(e){}
+    for(const uid of universes){
+      const r=await fetch('https://apis.roblox.com/ads-management-api/v3/native/campaigns/dateFilter?request_timestamp='+iso(now)+'&time_period=9&reporting_view=1&universe_id='+uid+'&include_performance=false&custom_start_date='+ymd(today0-729*DAY)+'&custom_end_date='+ymd(today0),{credentials:'include'});
+      if(!r.ok)throw new Error('could not read the campaigns for game '+uid+' ('+r.status+')');
+      const list=(await r.json()).campaigns||[];
+      if(!list.length)continue;
+      const total=await spend(uid,'METRIC_GRANULARITY_NONE',today0-729*DAY);
+      const daily=await spend(uid,'METRIC_GRANULARITY_ONE_DAY',today0-3*DAY);
+      for(const c of list){
+        const end=Number(c.end_timestamp_ms)||0,start=Number(c.start_timestamp_ms)||0,finished=end>0&&end<now,running=c.status===2&&!finished&&start<=now;
+        const days=(daily[c.id]||[]).filter(p=>p.t<today0&&p.v>0).map(p=>p.v);
+        campaigns.push({id:c.id,name:c.name,game:names[uid]||'',universeId:String(uid),spent:Math.round(((total[c.id]||[])[0]||{v:0}).v*100)/100,dailyBudget:((c.budget&&c.budget.daily_budget_micro_usd)||0)/1e6,running:running,status:running?'Running':finished?'Finished':'Paused',avgDaily:days.length?days.reduce((a,b)=>a+b,0)/days.length:0,url:'https://create.roblox.com/advertise/manage?universeId='+uid});
+      }
+    }
+    if(!campaigns.length){alert('No ad campaigns found. Are you signed in to the right Roblox account?');return}
+    location.href=tracker+'#sync='+encodeURIComponent(JSON.stringify({v:1,at:now,currency:'USD',campaigns:campaigns}));
+  }catch(e){alert('Ad Tracker sync failed: '+e.message)}
+  finally{document.body.style.cursor=''}
+}
+function bookmarkletHref(){return'javascript:'+encodeURIComponent(`(${robloxAdSync.toString()})(${JSON.stringify(state.universes)},${JSON.stringify(location.origin+location.pathname)})`)}
+function applySync(raw){
+  let data;try{data=JSON.parse(raw)}catch(e){toast('That sync could not be read.');return}
+  if(!data||!Array.isArray(data.campaigns)||!data.campaigns.length){toast('No campaigns found in that sync.');return}
+  if(data.currency)state.adsCurrency=data.currency;
+  const t=Number(data.at)||Date.now();let added=0;
+  for(const rc of data.campaigns){
+    const spent=Number(rc.spent);if(!rc.id||!Number.isFinite(spent))continue;
+    let c=state.campaigns.find(x=>x.robloxId===String(rc.id));
+    if(!c){c={id:crypto.randomUUID(),robloxId:String(rc.id),snaps:[]};state.campaigns.push(c);added++}
+    Object.assign(c,{name:rc.name||'Roblox campaign',game:rc.game||'',url:rc.url||'',dailyBudget:Number(rc.dailyBudget)||0,running:!!rc.running,status:rc.status||'',avgDaily:Number(rc.avgDaily)||0});
+    const l=c.snaps[c.snaps.length-1];
+    if(l&&Math.abs(l.spent-spent)<0.005)l.t=Math.max(l.t,t);else c.snaps.push({t,spent});
+    if(c.snaps.length>200)c.snaps.splice(0,c.snaps.length-200);
+    if(rc.universeId&&!state.universes.includes(String(rc.universeId)))state.universes.push(String(rc.universeId));
+  }
+  persist();render();toast(`Synced ${data.campaigns.length} campaign${data.campaigns.length===1?'':'s'} from Roblox${added?` (${added} new)`:''}.`);
+}
+function editGames(){
+  const v=prompt('Roblox games to sync (universe IDs, separated by commas). After changing this, drag the Sync button to your bookmarks bar again.',state.universes.join(', '));
+  if(v===null)return;const ids=[...new Set(v.split(/[\s,]+/).filter(x=>/^\d+$/.test(x)))];
+  if(!ids.length){toast('Enter at least one game ID.');return}
+  state.universes=ids;persist();render();toast('Saved. Drag the Sync button to your bookmarks bar again.');
+}
+
+// ---- currency ----
+function setCurrency(cur){
+  if(state.money.length&&!confirm(`Switch the budget to ${cur}? Amounts you've logged keep their numbers — they won't be converted.`)){currency.value=state.currency;return}
+  state.currency=cur;state.fx={rate:state.fx.rate,date:''};persist();render();refreshRate();
+}
+async function refreshRate(){
+  if(state.currency===state.adsCurrency||state.fx.date===today())return;
+  try{
+    const r=await fetch(`https://api.frankfurter.dev/v1/latest?base=${state.adsCurrency}&symbols=${state.currency}`);const j=await r.json();
+    const v=j?.rates?.[state.currency];if(v>0){state.fx={rate:v,date:today()};persist();render()}
+  }catch(e){}
+}
+
+// ---- backup ----
+function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`ad-tracker-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function restoreBackup(file){if(!file)return;try{const d=JSON.parse(await file.text());if(!Array.isArray(d.campaigns)||!Array.isArray(d.money))throw Error();if(confirm('Replace your Ad Tracker data with this backup?')){state={...DEFAULTS,...d};persist();render()}}catch(e){alert('That backup file is not valid.')}restoreFile.value=''}
+
+function openModal(id){document.getElementById(id).style.display='flex'}function closeModal(id){document.getElementById(id).style.display='none'}
+let toastTimer;function toast(msg){toastEl.textContent=msg;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display='none',3500)}
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-bg').forEach(m=>m.style.display='none')});
+
+if(!LOCKED){
+  render();
+  const pending=localStorage.getItem(SYNC_KEY);if(pending){localStorage.removeItem(SYNC_KEY);applySync(pending)}
+  refreshRate();setInterval(render,60000);
+}
+</script></body></html>
