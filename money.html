@@ -25,6 +25,8 @@ button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)
 .card h3{font-size:13px;font-weight:600;margin:12px 0 6px}
 .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.stat .v{font-family:'DM Serif Display',serif;font-size:30px;margin-top:4px;word-break:break-word}.stat .s{font-size:12px;color:var(--soft);margin-top:2px}
+.stat.big .v{font-size:42px}.stat .dv{font-size:18px;font-weight:600;color:#1f7a4d;margin-top:2px}
+.rb-in{width:96px;text-align:right}
 .pos{color:var(--good)}.neg{color:var(--bad)}.dim{color:var(--soft)}.small{font-size:12px}.warn{color:var(--warn)}
 .btn{border:.5px solid var(--line);background:rgba(244,252,255,.8);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}.btn:hover{border-color:#7abcd4}.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.danger{color:var(--bad)}.btn:disabled{opacity:.5;cursor:default}
 input[type=text],input[type=number],input[type=password],input[type=date],input[type=url],select,textarea{border:.5px solid var(--line);background:rgba(255,255,255,.75);border-radius:9px;padding:7px 9px;outline:none;min-width:0}
@@ -73,19 +75,21 @@ td select{max-width:170px}
 
   <!-- OVERVIEW -->
   <section data-tab="overview">
+    <div class="grid g2">
+      <div class="card stat big"><div class="k">All my Roblox games have made</div><div class="v" id="ov-earn">–</div><div class="dv" id="ov-earn-dx"></div><div class="s" id="ov-earn-s"></div></div>
+      <div class="card stat big"><div class="k">My share (after each game's split)</div><div class="v" id="ov-mine">–</div><div class="dv" id="ov-mine-dx"></div><div class="s" id="ov-mine-s"></div></div>
+    </div>
     <div class="grid g4">
-      <div class="card stat"><div class="k">Net worth</div><div class="v" id="ov-net">£0</div><div class="s" id="ov-net-s"></div></div>
-      <div class="card stat"><div class="k">Cash in accounts</div><div class="v" id="ov-cash">£0</div><div class="s" id="ov-cash-s"></div></div>
-      <div class="card stat"><div class="k">Investments</div><div class="v" id="ov-inv">£0</div><div class="s" id="ov-inv-s"></div></div>
+      <div class="card stat"><div class="k">Money in my accounts</div><div class="v" id="ov-cash">£0</div><div class="s" id="ov-cash-s"></div></div>
       <div class="card stat"><div class="k">Tax to set aside</div><div class="v" id="ov-tax">£0</div><div class="s" id="ov-tax-s"></div></div>
+      <div class="card stat"><div class="k">Playing now (all games)</div><div class="v" id="ov-playing">–</div><div class="s" id="ov-playing-s"></div></div>
+      <div class="card stat"><div class="k">Total visits</div><div class="v" id="ov-visits">–</div><div class="s" id="ov-visits-s"></div></div>
     </div>
     <div class="grid g2">
       <div class="card"><h2>Spending this month <span class="small dim" id="ov-month-label"></span></h2><div id="ov-donut"></div></div>
       <div class="card"><h2>Money in vs out (6 months)</h2><div id="ov-bars"></div></div>
     </div>
-    <div class="grid g4">
-      <div class="card stat"><div class="k">Playing now (all games)</div><div class="v" id="ov-playing">–</div><div class="s" id="ov-playing-s"></div></div>
-      <div class="card stat"><div class="k">Total visits</div><div class="v" id="ov-visits">–</div><div class="s" id="ov-visits-s"></div></div>
+    <div class="grid g2">
       <div class="card stat"><div class="k">Business income (tax year)</div><div class="v" id="ov-biz">£0</div><div class="s" id="ov-biz-s"></div></div>
       <div class="card stat"><div class="k">Business expenses (tax year)</div><div class="v" id="ov-exp">£0</div><div class="s" id="ov-exp-s"></div></div>
     </div>
@@ -93,8 +97,7 @@ td select{max-width:170px}
       <ol class="note" style="padding-left:18px;line-height:1.9">
         <li><b>Accounts</b>: add your bank accounts and import a CSV statement from your banking app (Monzo, Starling, Revolut, Barclays, HSBC, Lloyds, Nationwide all export CSV).</li>
         <li><b>Spending</b>: check the categories and tick anything that was a business cost (software, PC parts, Robux for ads, freelancers).</li>
-        <li><b>Investments</b>: add your stocks and crypto; prices update live.</li>
-        <li><b>Roblox</b>: your games are already listed; press Refresh to pull live stats.</li>
+        <li><b>Roblox games</b>: type how many Robux each game has made and your split %; the totals show at the top of this page.</li>
         <li><b>Tax</b>: see your estimated bill for the tax year and what you can claim.</li>
       </ol>
     </div>
@@ -127,38 +130,6 @@ td select{max-width:170px}
         <p class="note" style="margin-top:8px">In Cloudflare (Workers &amp; Pages → jackstools → Settings → Variables and Secrets) add two <b>Secrets</b>: <b>MONEY_TOKEN</b> = this sync password, and <b>BANKSYNC_KEY</b> = your BankSync API key (banks:read only).</p>
       </details>
     </div>
-  </section>
-
-  <!-- INVESTMENTS -->
-  <section data-tab="investments">
-    <div class="grid g4">
-      <div class="card stat"><div class="k">Total value</div><div class="v" id="in-total">£0</div><div class="s" id="in-total-s"></div></div>
-      <div class="card stat"><div class="k">Stocks &amp; funds</div><div class="v" id="in-stocks">£0</div><div class="s" id="in-stocks-s"></div></div>
-      <div class="card stat"><div class="k">Crypto</div><div class="v" id="in-crypto">£0</div><div class="s" id="in-crypto-s"></div></div>
-      <div class="card stat"><div class="k">Gain / loss</div><div class="v" id="in-gain">£0</div><div class="s" id="in-gain-s"></div></div>
-    </div>
-    <div class="grid g2">
-      <div class="card"><h2>Split</h2><div id="in-donut"></div></div>
-      <div class="card"><h2>Add a holding</h2>
-        <div class="row" style="margin-bottom:8px">
-          <select id="h-type"><option value="stock">Stock / ETF / fund</option><option value="crypto">Crypto</option><option value="other">Other (manual price)</option></select>
-          <select id="h-wrap"><option>General</option><option>Stocks &amp; Shares ISA</option><option>Lifetime ISA</option><option>Pension / SIPP</option><option>Exchange wallet</option></select>
-        </div>
-        <div class="row" style="margin-bottom:8px">
-          <input type="text" id="h-sym" placeholder="Symbol (AAPL, VUSA.L, BTC)" class="grow">
-          <input type="number" id="h-qty" placeholder="Quantity" step="any" style="width:110px">
-          <input type="number" id="h-cost" placeholder="Total paid £" step="any" style="width:120px">
-        </div>
-        <div class="row"><button class="btn pri" id="h-add">Add</button><span class="note">London stocks end in <b>.L</b> (VUSA.L). US stocks are plain (AAPL). Crypto uses its symbol (BTC, ETH, SOL).</span></div>
-      </div>
-    </div>
-    <div class="card"><h2>Holdings <span class="row"><span class="small dim" id="in-updated"></span><button class="btn" id="in-refresh">↻ Refresh prices</button></span></h2><div class="scroll"><table id="in-table"></table></div></div>
-    <div class="card"><h2>Found in your bank transactions <button class="btn pri" id="sc-run">🔎 Find investments</button></h2>
-      <p class="note" id="sc-msg">Looks through your bank transactions for crypto buys/sells (e.g. "Exchanged to BTC") and money sent to a trading account, then works out roughly what you hold using the price on each day.</p>
-      <div class="scroll"><table id="sc-table"></table></div>
-      <p class="note" id="sc-foot" style="margin-top:8px"></p>
-    </div>
-    <p class="note">Values are for tracking only, not investment advice. Selling crypto or shares outside an ISA can create Capital Gains Tax (the Tax tab shows the yearly allowance).</p>
   </section>
 
   <!-- TAX -->
@@ -207,7 +178,7 @@ td select{max-width:170px}
     </div>
     <div class="card"><h2>Roblox IDs used to find games</h2>
       <div class="row" style="margin-bottom:6px"><span>User ID</span><input type="text" id="rb-user" style="width:140px"><span>Group IDs</span><input type="text" id="rb-groups" class="grow" placeholder="comma separated"></div>
-      <p class="note">Coming in Phase 2: revenue, daily users, retention and session time. Roblox only shows these on the Creator Hub, so they'll come from its CSV export or Open Cloud.</p>
+      <p class="note"><b>Robux made</b>: copy each game's all-time Robux earned from the Creator Hub (Analytics → Monetization / Revenue). <b>My split %</b>: your cut of that game (100 if it's all yours). The Overview adds them all up and shows the DevEx value.</p>
     </div>
   </section>
 
@@ -225,7 +196,7 @@ td select{max-width:170px}
       </div>
       <div class="card"><h2>Cloudflare Worker</h2>
         <div class="row"><input type="url" id="st-worker" class="grow"><button class="btn" id="st-worker-test">Test</button></div>
-        <p class="note" id="st-worker-msg" style="margin-top:8px">Used for live Roblox stats and stock prices (Roblox and Yahoo block direct calls from web pages).</p>
+        <p class="note" id="st-worker-msg" style="margin-top:8px">Used for live Roblox stats and bank sync (Roblox blocks direct calls from web pages).</p>
       </div>
       <div class="card"><h2>Categories &amp; rules</h2>
         <p class="note" style="margin-bottom:8px">When you change a transaction's category and choose "all like this", a rule is saved here and used for future imports.</p>
@@ -437,7 +408,7 @@ function txnForm(){if(!S.accounts.length){toast('Add an account first.');return;
 const catOptions=sel=>(sel===''?'<option value="">Auto</option>':'')+CATS.map(c=>`<option ${c.n===sel?'selected':''}>${esc(c.n)}</option>`).join('');
 
 /* =================== tabs =================== */
-const TABS=[['overview','Overview'],['spending','Spending'],['accounts','Accounts'],['investments','Stocks & crypto'],['tax','Tax'],['roblox','Roblox games'],['settings','Settings']];
+const TABS=[['overview','Overview'],['spending','Spending'],['accounts','Accounts'],['tax','Tax'],['roblox','Roblox games'],['settings','Settings']];
 let TAB='overview';
 $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" data-k="${k}">${l}</button>`).join('');
 $('tabs').onclick=e=>{const k=e.target.dataset.k;if(k)showTab(k);};
@@ -467,15 +438,22 @@ function taxCalc(y){
 }
 
 /* =================== renders =================== */
-function renderAll(){if(!S)return;({overview:renderOverview,spending:renderSpending,accounts:renderAccounts,investments:renderInvestments,tax:renderTax,roblox:renderRoblox,settings:renderSettings})[TAB]();}
+function renderAll(){if(!S)return;({overview:renderOverview,spending:renderSpending,accounts:renderAccounts,tax:renderTax,roblox:renderRoblox,settings:renderSettings})[TAB]();}
 function spendByCat(list){const m={};for(const t of list){if(t.amt<0&&kindOf(t)==='out'&&t.cat!=='Tax payments')m[t.cat]=(m[t.cat]||0)-t.amt;}return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
 function topN(entries,n=9){const top=entries.slice(0,n),rest=entries.slice(n).reduce((a,b)=>a+b[1],0);const items=top.map(([l,v],i)=>({l,v,c:colorFor(i)}));if(rest>0)items.push({l:'Everything else',v:rest,c:'#a0a0a0'});return items;}
 function monthRows(n,acc){const now=new Date();const rows=[];for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.toISOString().slice(0,7);const list=S.txns.filter(t=>monthKey(t.date)===k&&(!acc||t.acc===acc));rows.push({l:monthName(k),a:list.filter(t=>t.amt>0&&kindOf(t)==='in').reduce((x,t)=>x+t.amt,0),b:list.filter(t=>t.amt<0&&kindOf(t)==='out').reduce((x,t)=>x-t.amt,0)});}return rows;}
+function earnTotals(){let all=0,mine=0,n=0,missing=0;for(const g of S.roblox.games){if(!g.track)continue;if(g.earned==null||g.earned===''){missing++;continue;}const e=+g.earned||0;n++;all+=e;mine+=e*(g.split??100)/100;}return{all,mine,n,missing};}
+function devex(r){const usd=r*(S.roblox.rate||0);return{usd,gbp:usd*(S.fx.USD||0.79)};}
+function dxLine(r){const d=devex(r);return`DevEx value <b>$${num(Math.round(d.usd))}</b> ≈ <b>${gbp(d.gbp,0)}</b>`;}
 function renderOverview(){
-  const cash=cashTotal(),inv=invTotals(),rb=S.roblox.countRobux?robuxValue():0;
-  $('ov-net').textContent=gbp(cash+inv.tot+rb);$('ov-net-s').textContent=`cash ${gbp(cash)} + investments ${gbp(inv.tot)}${rb?` + Robux ${gbp(rb)}`:''}`;
-  $('ov-cash').textContent=gbp(cash);$('ov-cash-s').textContent=`${S.accounts.length} account${S.accounts.length===1?'':'s'}`;
-  $('ov-inv').textContent=gbp(inv.tot);$('ov-inv-s').innerHTML=inv.cost?`<span class="${inv.tot>=inv.cost?'pos':'neg'}">${gbp(inv.tot-inv.cost)} (${pct(inv.tot-inv.cost,inv.cost).toFixed(1)}%)</span>`:'add holdings in Stocks & crypto';
+  const cash=cashTotal(),rb=S.roblox.countRobux?robuxValue():0;
+  const et=earnTotals();
+  $('ov-earn').textContent=et.n?num(Math.round(et.all))+' R$':'–';$('ov-earn-dx').innerHTML=et.n?dxLine(et.all):'';
+  $('ov-mine').textContent=et.n?num(Math.round(et.mine))+' R$':'–';$('ov-mine-dx').innerHTML=et.n?dxLine(et.mine):'';
+  const rateNote=`at $${S.roblox.rate} per Robux, $1 = ${gbp(S.fx.USD||0.79,2)}`;
+  $('ov-earn-s').textContent=et.n?`${et.n} game${et.n===1?'':'s'}${et.missing?`, ${et.missing} still need a number`:''} · ${rateNote}`:'Roblox games tab: type how many Robux each game has made';
+  $('ov-mine-s').textContent=et.n?(et.all?`${pct(et.mine,et.all).toFixed(0)}% of the total is yours`:''):'and your split % on each game';
+  $('ov-cash').textContent=gbp(cash+rb);$('ov-cash-s').textContent=`${S.accounts.length} account${S.accounts.length===1?'':'s'}${rb?` + Robux ${gbp(rb)}`:''}`;
   const y=taxYearOf(todayISO()),tc=taxCalc(y);$('ov-tax').textContent=gbp(tc.owed);$('ov-tax-s').textContent=`estimate for ${tyLabel(y)}, due 31 Jan ${y+2}`;
   $('ov-biz').textContent=gbp(tc.bizIncome);$('ov-biz-s').textContent=tc.mustRegister?'over £1,000: Self Assessment needed':'under the £1,000 trading allowance';
   $('ov-exp').textContent=gbp(tc.expenses);$('ov-exp-s').textContent=`${tc.expTx.length} business transactions`;
@@ -484,7 +462,7 @@ function renderOverview(){
   bars($('ov-bars'),monthRows(6));
   const g=robloxTotals();$('ov-playing').textContent=g?num(g.playing):'–';$('ov-playing-s').textContent=g?`${g.n} games tracked`:'open Roblox games → Refresh';
   $('ov-visits').textContent=g?short(g.visits):'–';$('ov-visits-s').textContent=g&&g.visitDelta!=null?`+${short(g.visitDelta)} ${g.deltaLabel}`:'';
-  $('ov-start').classList.toggle('hide',S.txns.length>0&&S.holdings.length>0);
+  $('ov-start').classList.toggle('hide',S.txns.length>0&&earnTotals().n>0);
 }
 let spLimit=100;
 function spendPeriod(){const v=$('sp-period').value,t=todayISO(),now=new Date();
@@ -581,82 +559,8 @@ async function syncBanks(loud){
   finally{$('bk-sync').disabled=false;}
 }
 
-function renderInvestments(){
-  renderScan();
-  const t=invTotals();$('in-total').textContent=gbp(t.tot);$('in-total-s').textContent=`${S.holdings.length} holdings`;
-  $('in-stocks').textContent=gbp(t.st);$('in-stocks-s').textContent=t.tot?pct(t.st,t.tot).toFixed(1)+'% of investments':'';
-  $('in-crypto').textContent=gbp(t.cr);$('in-crypto-s').textContent=t.tot?pct(t.cr,t.tot).toFixed(1)+'% of investments':'';
-  const gain=t.tot-t.cost;$('in-gain').innerHTML=`<span class="${gain>=0?'pos':'neg'}">${gbp(gain)}</span>`;$('in-gain-s').textContent=t.cost?`${pct(gain,t.cost).toFixed(1)}% on ${gbp(t.cost)} paid`:'';
-  donut($('in-donut'),S.holdings.map((h,i)=>({l:h.sym+(h.wrap&&h.wrap!=='General'?' ('+h.wrap+')':''),v:holdingValue(h)||0,c:colorFor(i)})).sort((a,b)=>b.v-a.v),gbp(t.tot,0),'total');
-  $('in-updated').textContent=S.pricesAt?'prices '+new Date(S.pricesAt).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
-  $('in-table').innerHTML=S.holdings.length?'<tr><th>Holding</th><th>Account</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th><th class="n">Paid</th><th class="n">Gain</th><th></th></tr>'+S.holdings.map(h=>{const v=holdingValue(h),p=h.manual?h.price:S.prices[h.type+':'+h.sym],g=v!=null&&h.cost?v-h.cost:null;
-    return`<tr data-id="${h.id}"><td><b>${esc(h.sym)}</b> <span class="small dim">${esc(h.name||'')}</span><div><span class="pill">${h.type}</span></div></td><td class="small">${esc(h.wrap||'')}</td><td class="n">${h.qty}</td><td class="n">${p!=null?gbp(p,p<10?4:2):'<span class="warn">no price</span>'}</td><td class="n">${v!=null?gbp(v,2):'–'}</td><td class="n">${h.cost?gbp(h.cost,2):'–'}</td><td class="n ${g>=0?'pos':'neg'}">${g!=null?gbp(g,2)+'<div class="small">'+pct(g,h.cost).toFixed(1)+'%</div>':''}</td><td class="n"><button class="btn" data-act="edit">Edit</button> <button class="btn danger" data-act="del">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No holdings yet.</td></tr>';
-}
-$('h-add').onclick=()=>{const sym=$('h-sym').value.trim().toUpperCase(),qty=+$('h-qty').value;if(!sym||!qty){toast('Enter a symbol and quantity');return;}
-  const type=$('h-type').value;S.holdings.push({id:uid(),type,sym,qty,cost:+$('h-cost').value||0,wrap:$('h-wrap').value,manual:type==='other',price:type==='other'?(+prompt('Price per unit in £?')||0):null});
-  ['h-sym','h-qty','h-cost'].forEach(i=>$(i).value='');save();renderAll();refreshPrices();};
-$('in-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const h=S.holdings.find(x=>x.id===e.target.closest('tr').dataset.id);
-  if(act==='del'&&confirm(`Remove ${h.sym}?`)){S.holdings=S.holdings.filter(x=>x!==h);save();renderAll();}
-  if(act==='edit')form('Edit '+h.sym,`<div class="grid" style="gap:8px"><label class="small">Quantity<br><input type="number" step="any" id="fh-qty" value="${h.qty}" style="width:100%"></label><label class="small">Total paid (£)<br><input type="number" step="any" id="fh-cost" value="${h.cost}" style="width:100%"></label><label class="small"><input type="checkbox" id="fh-man" ${h.manual?'checked':''}> Use my own price</label><label class="small">My price per unit (£)<br><input type="number" step="any" id="fh-price" value="${h.price??''}" style="width:100%"></label></div>`,()=>{h.qty=+$('fh-qty').value||0;h.cost=+$('fh-cost').value||0;h.manual=$('fh-man').checked;h.price=$('fh-price').value===''?null:+$('fh-price').value;});};
-$('in-refresh').onclick=()=>refreshPrices(true);
-
-/* ---- find investments hidden in bank transactions ---- */
-const COIN_NAMES={BITCOIN:'BTC',ETHEREUM:'ETH',ETHER:'ETH',SOLANA:'SOL',DOGECOIN:'DOGE',CARDANO:'ADA',RIPPLE:'XRP',LITECOIN:'LTC',POLKADOT:'DOT',SHIBA:'SHIB',PEPE:'PEPE'};
-const STOCK_WORDS=/trading account|investment account|invest account|\bstocks?\b|\bshares?\b|\bbroker|trading ?212|freetrade|vanguard|hargreaves|robinhood|etoro|\bisa\b.*(stocks|shares|invest)|revolut (trading|securities|invest)/i;
-let SCAN=null;
-function coinIn(text,dir){const T=text.toUpperCase();
-  const re=dir==='buy'?/(?:EXCHANGED TO|EXCHANGE TO|CONVERTED TO|\bTO|BUY|BOUGHT|PURCHASE(?: OF)?)\s+([A-Z]{2,8})\b/:/(?:EXCHANGED FROM|EXCHANGE FROM|CONVERTED FROM|\bFROM|SELL|SOLD|SALE(?: OF)?)\s+([A-Z]{2,8})\b/;
-  const m=T.match(re);if(m){const s=COIN_NAMES[m[1]]||m[1];if(CRYPTO_IDS[s])return s;}
-  for(const[name,s]of Object.entries(COIN_NAMES))if(T.includes(name))return s;
-  const bare=T.match(/\b(BTC|ETH|SOL|XRP|DOGE|ADA|LTC|DOT|SHIB|PEPE|AVAX)\b/);return bare?bare[1]:null;}
-function scanTxns(){const g={};
-  for(const t of S.txns){let key=null,sym=null,kind=null;
-    const c=t.amt<0?coinIn(t.desc,'buy'):coinIn(t.desc,'sell');
-    if(c){key='crypto:'+c;sym=c;kind='crypto';}else if(STOCK_WORDS.test(t.desc)){key='stocks';kind='stock';}
-    if(!key)continue;(g[key]=g[key]||{key,sym,kind,txns:[]}).txns.push(t);}
-  return Object.values(g).map(x=>{x.txns.sort((a,b)=>a.date<b.date?-1:1);x.inGBP=x.txns.filter(t=>t.amt<0).reduce((a,t)=>a-t.amt,0);x.outGBP=x.txns.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0);return x;});}
-async function priceHistory(symbol,from,to){const j=await wget(`/history?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}`);return j;}
-function closeOn(days,date){let best=null;for(const[d,c]of days){if(d<=date)best=c;else break;}return best??(days[0]&&days[0][1]);}
-async function estimateQty(x,symbol){ // symbol for Yahoo, e.g. BTC-GBP or AAPL
-  const from=x.txns[0].date,to=x.txns.at(-1).date;const h=await priceHistory(symbol,from,todayISO());
-  const fx=h.currency==='GBp'||h.currency==='GBX'?0.01:h.currency==='USD'?(S.fx.USD||0.79):h.currency==='EUR'?(S.fx.EUR||0.85):1;
-  let qty=0;for(const t of x.txns){const p=closeOn(h.days,t.date);if(!p)continue;qty+=(-t.amt)/(p*fx);}
-  const now=h.days.length?h.days.at(-1)[1]*fx:null;return{qty:Math.max(0,qty),now,name:h.name};}
-async function runScan(){
-  const msg=$('sc-msg');msg.textContent='Looking through your transactions…';$('sc-run').disabled=true;
-  try{SCAN=scanTxns();
-    // money moved into crypto or a trading account isn't spending: file it as a transfer
-    let moved=0;for(const x of SCAN)for(const t of x.txns)if(kindOf(t)!=='move'){t.cat='Transfers & savings';delete t.biz;moved++;}if(moved)save();
-    if(!SCAN.length){msg.textContent='No crypto or trading-account transactions found. If Revolut names them differently, send me a screenshot of one and I\'ll teach the scanner.';$('sc-table').innerHTML='';return;}
-    for(const x of SCAN)if(x.kind==='crypto'){try{Object.assign(x,await estimateQty(x,x.sym+'-GBP'));}catch(e){x.err=e.message;}}
-    msg.textContent=`Found ${SCAN.reduce((a,x)=>a+x.txns.length,0)} investment transactions. Amounts are estimates (Revolut's fees and exact prices make them a little off). For exact amounts, check the Revolut app and use Edit on the holding.`;
-    renderScan();
-  }catch(e){msg.innerHTML=`<span class="warn">${esc(e.message)}</span>`;}finally{$('sc-run').disabled=false;}}
-function renderScan(){if(!SCAN)return;
-  $('sc-table').innerHTML='<tr><th>What</th><th class="n">Buys / sells</th><th class="n">Put in</th><th class="n">Taken out</th><th class="n">Roughly holding</th><th class="n">Worth now</th><th></th></tr>'+SCAN.map((x,i)=>{
-    const have=S.holdings.find(h=>h.fromScan===x.key);
-    if(x.kind==='crypto')return`<tr data-i="${i}"><td><b>${x.sym}</b> <span class="pill">crypto</span>${x.err?`<div class="small warn">${esc(x.err)}</div>`:''}</td><td class="n">${x.txns.filter(t=>t.amt<0).length} / ${x.txns.filter(t=>t.amt>0).length}</td><td class="n">${gbp(x.inGBP,2)}</td><td class="n">${gbp(x.outGBP,2)}</td><td class="n">${x.qty!=null?x.qty.toPrecision(5)+' '+x.sym:'–'}</td><td class="n">${x.qty!=null&&x.now?gbp(x.qty*x.now,2):'–'}</td><td class="n"><button class="btn${have?'':' pri'}" data-act="add" ${x.qty==null?'disabled':''}>${have?'Update holding':'Add to holdings'}</button></td></tr>`;
-    return`<tr data-i="${i}"><td><b>Trading account</b> <span class="pill">stocks</span><div class="small dim">Revolut doesn't say which stock</div></td><td class="n">${x.txns.filter(t=>t.amt<0).length} / ${x.txns.filter(t=>t.amt>0).length}</td><td class="n">${gbp(x.inGBP,2)}</td><td class="n">${gbp(x.outGBP,2)}</td><td colspan="3"><div class="row" style="justify-content:flex-end"><input type="text" data-f="ticker" placeholder="Stock, e.g. AAPL" style="width:120px"><span class="small dim">or</span><input type="number" data-f="value" placeholder="Worth now £" step="any" style="width:110px"><button class="btn${have?'':' pri'}" data-act="add-stock">${have?'Update':'Add'}</button></div></td></tr>`;}).join('');
-  $('sc-foot').innerHTML=SCAN.some(x=>x.kind==='stock')?'For stocks: type the stock if it was one (e.g. <b>AAPL</b>, <b>TSLA</b>, <b>VUSA.L</b>) and it will be estimated like crypto. If it was several, type what it\'s <b>worth now</b> from the Revolut app instead.':'';}
-$('sc-run').onclick=runScan;
-$('sc-table').onclick=async e=>{const act=e.target.dataset.act;if(!act)return;const tr=e.target.closest('tr'),x=SCAN[+tr.dataset.i];
-  const upsert=h=>{const old=S.holdings.find(o=>o.fromScan===x.key);if(old){if(!confirm(`Update your ${old.sym} holding with the new estimate?`))return false;Object.assign(old,h);}else S.holdings.push({id:uid(),...h});return true;};
-  const cost=Math.max(0,x.inGBP-x.outGBP);
-  if(act==='add'){if(upsert({type:'crypto',sym:x.sym,qty:+x.qty.toPrecision(6),cost:Math.round(cost*100)/100,wrap:'Revolut',manual:false,price:null,fromScan:x.key,name:'from bank transactions'})===false)return;}
-  if(act==='add-stock'){const tk=tr.querySelector('[data-f=ticker]').value.trim().toUpperCase(),val=+tr.querySelector('[data-f=value]').value;
-    if(tk){e.target.disabled=true;try{const est=await estimateQty(x,tk);if(upsert({type:'stock',sym:tk,qty:+est.qty.toPrecision(6),cost:Math.round(cost*100)/100,wrap:'Revolut',manual:false,price:null,fromScan:x.key,name:est.name})===false)return;}catch(err){toast(err.message);return;}finally{e.target.disabled=false;}}
-    else if(val>0){if(upsert({type:'other',sym:'REVOLUT STOCKS',qty:1,cost:Math.round(cost*100)/100,wrap:'Revolut',manual:true,price:val,fromScan:x.key,name:'several stocks'})===false)return;}
-    else{toast('Type the stock, or what it\'s worth now');return;}}
-  save();renderAll();refreshPrices();toast('Added to your holdings');};
-async function refreshPrices(loud){
-  try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR');const j=await r.json();if(j.rates?.GBP)S.fx.USD=j.rates.GBP;if(j.rates?.GBP&&j.rates?.EUR)S.fx.EUR=j.rates.GBP/j.rates.EUR;}catch{}
-  const crypto=[...new Set(S.holdings.filter(h=>h.type==='crypto'&&!h.manual).map(h=>h.sym))];
-  const stocks=[...new Set(S.holdings.filter(h=>h.type==='stock'&&!h.manual).map(h=>h.sym))];const errs=[];
-  if(crypto.length){try{const ids=crypto.map(s=>CRYPTO_IDS[s]||s.toLowerCase());const r=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=gbp`);const j=await r.json();crypto.forEach((s,i)=>{const p=j[ids[i]]?.gbp;if(p)S.prices['crypto:'+s]=p;else errs.push(s);});}catch{errs.push('crypto prices');}}
-  if(stocks.length){try{const r=await fetch(`${S.settings.worker}/quote?symbols=${encodeURIComponent(stocks.join(','))}`);const j=await r.json();if(!r.ok)throw new Error(j.error);
-    for(const s of stocks){const q=j.quotes?.[s];if(!q||q.error){errs.push(s);continue;}let p=q.price;if(q.currency==='GBp'||q.currency==='GBX')p/=100;else if(q.currency==='USD')p*=S.fx.USD||0.79;else if(q.currency==='EUR')p*=S.fx.EUR||0.85;S.prices['stock:'+s]=p;const h=S.holdings.find(x=>x.sym===s&&!x.name);if(h)h.name=q.name;}}
-    catch(e){errs.push('stocks (Worker not updated yet?)');}}
-  S.pricesAt=Date.now();save();renderAll();if(loud||errs.length)toast(errs.length?'No price for: '+errs.join(', '):'Prices updated');
+async function refreshFx(){
+  try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR');const j=await r.json();if(j.rates?.GBP)S.fx.USD=j.rates.GBP;if(j.rates?.GBP&&j.rates?.EUR)S.fx.EUR=j.rates.GBP/j.rates.EUR;S.fxAt=Date.now();save();renderAll();}catch{}
 }
 
 function renderTax(){
@@ -702,8 +606,8 @@ function renderRoblox(){
   $('rb-fav').textContent=t?short(t.fav):'–';$('rb-like').textContent=t&&t.up+t.down?pct(t.up,t.up+t.down).toFixed(1)+'%':'–';$('rb-like-s').textContent=t?`${short(t.up)} 👍 · ${short(t.down)} 👎`:'';
   $('rb-updated').textContent=S.roblox.updated?'updated '+new Date(S.roblox.updated).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
   const games=[...S.roblox.games].sort((a,b)=>(b.track-a.track)||((b.stats?.playing||0)-(a.stats?.playing||0))||((b.stats?.visits||0)-(a.stats?.visits||0)));
-  $('rb-table').innerHTML=games.length?'<tr><th>Track</th><th>Game</th><th class="n">Playing</th><th class="n">Visits</th><th class="n">7-day visits</th><th class="n">Favourites</th><th class="n">Likes</th><th class="n">Updated</th><th></th></tr>'+games.map(g=>{const s=g.stats||{},d=gameDelta(String(g.id));
-    return`<tr data-id="${g.id}" style="${g.track?'':'opacity:.55'}"><td><input type="checkbox" data-act="track" ${g.track?'checked':''}></td><td><div class="gname">${g.icon?`<img class="gameicon" src="${esc(g.icon)}" alt="">`:'<div class="gameicon"></div>'}<div><a href="https://www.roblox.com/games/${esc(s.rootPlace||'')}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(g.name||'Universe '+g.id)}</b></a><div class="small dim">${esc(s.creator||'')} · ${g.id}</div></div></div></td><td class="n"><b>${s.playing!=null?num(s.playing):'–'}</b></td><td class="n">${s.visits!=null?num(s.visits):'–'}</td><td class="n">${d!=null?'+'+num(d):'–'}</td><td class="n">${s.fav!=null?num(s.fav):'–'}</td><td class="n">${s.up+s.down?pct(s.up,s.up+s.down).toFixed(1)+'%':'–'}</td><td class="n small dim">${s.updated?new Date(s.updated).toLocaleDateString('en-GB'):'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px" title="Remove">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No games. Press "Find my games".</td></tr>';
+  $('rb-table').innerHTML=games.length?'<tr><th>Track</th><th>Game</th><th class="n">Playing</th><th class="n">Visits</th><th class="n">7-day visits</th><th class="n">Favourites</th><th class="n">Likes</th><th class="n">Robux made</th><th class="n">My split %</th><th class="n">My share</th><th></th></tr>'+games.map(g=>{const s=g.stats||{},d=gameDelta(String(g.id)),mine=g.earned!=null&&g.earned!==''?(+g.earned||0)*(g.split??100)/100:null;
+    return`<tr data-id="${g.id}" style="${g.track?'':'opacity:.55'}"><td><input type="checkbox" data-act="track" ${g.track?'checked':''}></td><td><div class="gname">${g.icon?`<img class="gameicon" src="${esc(g.icon)}" alt="">`:'<div class="gameicon"></div>'}<div><a href="https://www.roblox.com/games/${esc(s.rootPlace||'')}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(g.name||'Universe '+g.id)}</b></a><div class="small dim">${esc(s.creator||'')} · ${g.id}</div></div></div></td><td class="n"><b>${s.playing!=null?num(s.playing):'–'}</b></td><td class="n">${s.visits!=null?num(s.visits):'–'}</td><td class="n">${d!=null?'+'+num(d):'–'}</td><td class="n">${s.fav!=null?num(s.fav):'–'}</td><td class="n">${s.up+s.down?pct(s.up,s.up+s.down).toFixed(1)+'%':'–'}</td><td class="n"><input type="number" class="rb-in" data-f="earned" min="0" step="1" placeholder="R$" value="${g.earned??''}"></td><td class="n"><input type="number" class="rb-in" data-f="split" min="0" max="100" step="any" style="width:70px" value="${g.split??100}"></td><td class="n">${mine!=null?'<b>'+num(Math.round(mine))+'</b><div class="small dim">'+gbp(devex(mine).gbp,0)+'</div>':'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px" title="Remove">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No games. Press "Find my games".</td></tr>';
   const days=Object.keys(S.roblox.snaps).sort();const tracked=new Set(S.roblox.games.filter(g=>g.track).map(g=>String(g.id)));
   line($('rb-trend'),days.map(d=>({d,v:Object.entries(S.roblox.snaps[d]).filter(([id])=>tracked.has(id)).reduce((a,[,s])=>a+(s.visits||0),0)})),short);
   $('rb-robux').value=S.roblox.robux||'';$('rb-rate').value=S.roblox.rate;$('rb-count').checked=!!S.roblox.countRobux;$('rb-user').value=S.roblox.userId;$('rb-groups').value=S.roblox.groups;
@@ -711,6 +615,8 @@ function renderRoblox(){
   const dx=[...S.devex].sort((a,b)=>a.date<b.date?1:-1);
   $('dx-table').innerHTML=dx.length?'<tr><th>Date</th><th class="n">Robux</th><th class="n">£ received</th><th class="n">£ per 1k R$</th><th></th></tr>'+dx.map(d=>`<tr data-id="${d.id}"><td>${d.date}</td><td class="n">${num(d.robux)}</td><td class="n">${gbp(d.gbp,2)}</td><td class="n">${d.robux?gbp(d.gbp/d.robux*1000,2):'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px">✕</button></td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${num(dx.reduce((a,d)=>a+d.robux,0))}</b></td><td class="n"><b>${gbp(dx.reduce((a,d)=>a+d.gbp,0),2)}</b></td><td colspan="2"></td></tr>`:'<tr><td class="empty small">No cash-outs logged yet.</td></tr>';
 }
+$('rb-table').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const g=S.roblox.games.find(x=>x.id===+e.target.closest('tr').dataset.id);const v=e.target.value.trim();
+  if(f==='earned'){g.earned=v===''?null:Math.max(0,+v||0);}else{g.split=Math.min(100,Math.max(0,v===''?100:+v||0));}save();renderAll();};
 $('rb-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const id=+e.target.closest('tr').dataset.id;const g=S.roblox.games.find(x=>x.id===id);
   if(act==='track'){g.track=e.target.checked;}if(act==='del'){if(!confirm(`Remove ${g.name||id} from the list?`))return;S.roblox.games=S.roblox.games.filter(x=>x!==g);}save();renderAll();};
 ['rb-robux','rb-rate'].forEach(id=>$(id).onchange=()=>{S.roblox[id==='rb-robux'?'robux':'rate']=+$(id).value||0;save();renderAll();});
@@ -768,7 +674,7 @@ function enterApp(){$('vault').style.display='none';$('app').style.display='bloc
   let t='overview';try{t=localStorage.getItem('jt_money_tab')||t;}catch{}showTab(TABS.some(x=>x[0]===t)?t:'overview');
   ['click','keydown'].forEach(ev=>document.addEventListener(ev,bumpIdle));bumpIdle();
   if(Date.now()-(S.roblox.updated||0)>30*60*1000)refreshRoblox();
-  if(S.holdings.length&&Date.now()-(S.pricesAt||0)>30*60*1000)refreshPrices();
+  if(Date.now()-(S.fxAt||0)>6*3600*1000)refreshFx();
   if(S.settings.bankToken&&Date.now()-new Date(S.bank?.syncedAt||0).getTime()>6*3600*1000)syncBanks(false);}
 </script>
 </body>
