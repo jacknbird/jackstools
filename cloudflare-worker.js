@@ -13,12 +13,12 @@ function allowedOrigins(env){
 function corsHeaders(origin,env){
   const allowed=allowedOrigins(env);
   const headers={
-    'Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers':'Content-Type',
     'Access-Control-Max-Age':'86400',
     'Vary':'Origin'
   };
-  if(allowed.includes(origin))headers['Access-Control-Allow-Origin']=origin;
+  if(allowed.includes(origin)||LOCAL_PREVIEW_ORIGINS.includes(origin))headers['Access-Control-Allow-Origin']=origin;
   return headers;
 }
 
@@ -220,12 +220,59 @@ async function handlePromptTest(payload,origin,env){
   }catch(error){console.error('Prompt Tester worker error',error);return json({error:error.message||'The Prompt Tester AI service failed.'},error.status||500,origin,env);}
 }
 
+// ---- Money tool: read-only proxies for public Roblox stats and stock quotes ----
+// Only fixed public endpoints are called; nothing here uses an account cookie or key.
+// Local preview origins may use these GET routes only (never the OpenAI POST routes).
+const LOCAL_PREVIEW_ORIGINS=['http://localhost:8765','http://127.0.0.1:8765'];
+const ID_LIST=/^\d{1,15}(,\d{1,15}){0,99}$/;
+const ONE_ID=/^\d{1,15}$/;
+
+async function passJson(upstream,origin,env,cacheSeconds=60){
+  const res=await fetch(upstream,{headers:{'Accept':'application/json'},cf:{cacheTtl:cacheSeconds,cacheEverything:true}});
+  const body=await res.text();
+  return new Response(body,{status:res.status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':`max-age=${cacheSeconds}`,...corsHeaders(origin,env)}});
+}
+
+async function handleMoneyGet(url,origin,env){
+  const p=url.pathname,q=url.searchParams;
+  const ids=q.get('ids')||'',id=q.get('id')||'';
+  const needIds=()=>ID_LIST.test(ids)?null:json({error:'ids must be a comma list of universe ids.'},400,origin,env);
+  const needId=()=>ONE_ID.test(id)?null:json({error:'Bad id.'},400,origin,env);
+  if(p==='/roblox/games')return needIds()||passJson(`https://games.roblox.com/v1/games?universeIds=${ids}`,origin,env);
+  if(p==='/roblox/votes')return needIds()||passJson(`https://games.roblox.com/v1/games/votes?universeIds=${ids}`,origin,env);
+  if(p==='/roblox/icons')return needIds()||passJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${ids}&size=150x150&format=Png`,origin,env,3600);
+  if(p==='/roblox/user-games')return needId()||passJson(`https://games.roblox.com/v2/users/${id}/games?accessFilter=2&limit=50&sortOrder=Desc`,origin,env,600);
+  if(p==='/roblox/group-games')return needId()||passJson(`https://games.roblox.com/v2/groups/${id}/gamesV2?accessFilter=2&limit=50&sortOrder=Desc`,origin,env,600);
+  if(p==='/roblox/user-groups')return needId()||passJson(`https://groups.roblox.com/v2/users/${id}/groups/roles`,origin,env,600);
+  if(p==='/quote'){
+    // Yahoo-style symbols: AAPL, VUSA.L, VOD.L, BTC-GBP. London (.L) prices come back in pence (GBp).
+    const symbols=(q.get('symbols')||'').toUpperCase();
+    if(!/^[A-Z0-9.\-^=]{1,20}(,[A-Z0-9.\-^=]{1,20}){0,39}$/.test(symbols))return json({error:'symbols must be a comma list like AAPL,VUSA.L'},400,origin,env);
+    const out={};
+    await Promise.all(symbols.split(',').map(async s=>{
+      try{
+        const r=await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1d&interval=1d`,{headers:{'User-Agent':'Mozilla/5.0 (jacktools)'},cf:{cacheTtl:300,cacheEverything:true}});
+        const meta=(await r.json())?.chart?.result?.[0]?.meta;
+        const price=Number(meta?.regularMarketPrice);
+        out[s]=Number.isFinite(price)&&price>0?{price,currency:meta.currency,time:meta.regularMarketTime,name:meta.shortName||meta.longName||s}:{error:'No price'};
+      }catch{out[s]={error:'Lookup failed'};}
+    }));
+    return json({quotes:out},200,origin,env);
+  }
+  return json({error:'Not found.'},404,origin,env);
+}
+
 export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';const path=new URL(request.url).pathname;
     if(request.method==='OPTIONS'){
       if(!allowedOrigins(env).includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
       return new Response(null,{status:204,headers:corsHeaders(origin,env)});
+    }
+    if(request.method==='GET'&&(path.startsWith('/roblox/')||path==='/quote')){
+      const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
+      if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
+      return handleMoneyGet(new URL(request.url),origin,env);
     }
     if(request.method!=='POST'||!['/','/unwrap','/prompt-lab','/prompt-test'].includes(path))return json({error:'Not found.'},404,origin,env);
     if(!allowedOrigins(env).includes(origin))return json({error:'Origin not allowed.'},403,origin,env);

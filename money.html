@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money HQ · Jacks Tools</title>
+<script>if(sessionStorage.getItem('jt_unlocked')!=='1'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){sessionStorage.setItem('jt_next','money.html');location.href='index.html';}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a3a4a;--soft:#5a8a9a;--muted:#5a9ab5;--blue:#2a7fa5;--line:rgba(151,201,220,.72);--glass:linear-gradient(145deg,rgba(248,253,255,.74),rgba(220,241,249,.56));--good:#1f8a5b;--bad:#c4513f;--warn:#b7791f}
+html,body{min-height:100%;color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px}
+body{background:radial-gradient(circle at 18% 12%,#fbfeff 0,transparent 34%),radial-gradient(circle at 82% 86%,#c8e8f4 0,transparent 38%),linear-gradient(135deg,#d9edf5,#eefafd 55%,#cce6f1);background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:34px;letter-spacing:-.01em}.top h1 span{color:var(--blue)}
+.top a{color:var(--muted);text-decoration:none;font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:.5px solid var(--line);background:rgba(244,252,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer;backdrop-filter:blur(16px)}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.card{background:var(--glass);border:.5px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(22px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 36px rgba(31,92,116,.08);margin-bottom:14px;min-width:0}
+.card h2{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3{font-size:13px;font-weight:600;margin:12px 0 6px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.stat .v{font-family:'DM Serif Display',serif;font-size:30px;margin-top:4px;word-break:break-word}.stat .s{font-size:12px;color:var(--soft);margin-top:2px}
+.pos{color:var(--good)}.neg{color:var(--bad)}.dim{color:var(--soft)}.small{font-size:12px}.warn{color:var(--warn)}
+.btn{border:.5px solid var(--line);background:rgba(244,252,255,.8);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}.btn:hover{border-color:#7abcd4}.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.danger{color:var(--bad)}.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],input[type=password],input[type=date],input[type=url],select,textarea{border:.5px solid var(--line);background:rgba(255,255,255,.75);border-radius:9px;padding:7px 9px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.grow{flex:1 1 160px!important}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 6px;border-bottom:.5px solid rgba(151,201,220,.45);vertical-align:middle}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;white-space:nowrap}td.n,th.n{text-align:right;white-space:nowrap}
+td select{max-width:170px}
+.legend{display:flex;flex-direction:column;gap:5px}.legend div{display:flex;align-items:center;gap:8px;font-size:13px}.legend i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}.legend b{font-weight:500;margin-left:auto;white-space:nowrap}
+.donutbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.donutbox svg{flex:0 0 auto}.donutbox .legend{flex:1 1 200px}
+.pill{display:inline-block;font-size:11px;border-radius:999px;padding:2px 8px;background:rgba(42,127,165,.12);color:var(--blue)}.pill.biz{background:rgba(31,138,91,.14);color:var(--good)}
+.note{font-size:12px;color:var(--soft);line-height:1.5}.note b{color:var(--ink)}
+.empty{padding:22px;text-align:center;color:var(--soft)}
+.vault{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;background:radial-gradient(circle at 22% 15%,#fbfeff 0,transparent 36%),linear-gradient(145deg,#dceff6,#cce7f2)}
+.vault .card{max-width:420px;width:100%;text-align:center}.vault h2{justify-content:center;font-family:'DM Serif Display',serif;font-weight:400;font-size:28px}.vault input{width:100%;margin:6px 0;text-align:center;font-size:16px;padding:11px}
+.modal{position:fixed;inset:0;background:rgba(20,50,64,.35);display:none;align-items:flex-start;justify-content:center;z-index:40;padding:30px 12px;overflow:auto}.modal.on{display:flex}.modal .card{max-width:860px;width:100%;background:#f3fbfe}
+.gameicon{width:34px;height:34px;border-radius:8px;background:#d6ecf4;object-fit:cover;flex:0 0 auto}
+.gname{display:flex;align-items:center;gap:8px;min-width:200px}
+.taxline{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:.5px dashed rgba(151,201,220,.6)}.taxline.total{font-weight:600;border-bottom:none;font-size:15px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw}.toast.on{opacity:1}
+.hide{display:none!important}
+@media(max-width:600px){.top h1{font-size:28px}.stat .v{font-size:24px}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- Vault: everything is encrypted in this browser with your passphrase -->
+<div class="vault" id="vault">
+  <div class="card">
+    <h2>Money HQ</h2>
+    <p class="note" id="vault-msg">Your money data is stored only in this browser, encrypted with a passphrase. Nothing goes into GitHub.</p>
+    <input type="password" id="vault-pass" placeholder="Passphrase" autocomplete="current-password">
+    <input type="password" id="vault-pass2" placeholder="Type it again" class="hide" autocomplete="new-password">
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn pri" id="vault-go">Unlock</button></div>
+    <p class="note warn" id="vault-err" style="min-height:18px;margin-top:8px"></p>
+    <p class="note" id="vault-reset-wrap" style="margin-top:6px"><a href="#" id="vault-restore">Restore from a backup file</a></p>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div><a href="index.html">← Jack's Tools</a><h1>Money <span>HQ</span></h1></div>
+    <div class="row"><span class="small dim" id="saved-state">Saved</span><button class="btn" id="lock-btn">🔒 Lock</button></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+
+  <!-- OVERVIEW -->
+  <section data-tab="overview">
+    <div class="grid g4">
+      <div class="card stat"><div class="k">Net worth</div><div class="v" id="ov-net">£0</div><div class="s" id="ov-net-s"></div></div>
+      <div class="card stat"><div class="k">Cash in accounts</div><div class="v" id="ov-cash">£0</div><div class="s" id="ov-cash-s"></div></div>
+      <div class="card stat"><div class="k">Investments</div><div class="v" id="ov-inv">£0</div><div class="s" id="ov-inv-s"></div></div>
+      <div class="card stat"><div class="k">Tax to set aside</div><div class="v" id="ov-tax">£0</div><div class="s" id="ov-tax-s"></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Spending this month <span class="small dim" id="ov-month-label"></span></h2><div id="ov-donut"></div></div>
+      <div class="card"><h2>Money in vs out (6 months)</h2><div id="ov-bars"></div></div>
+    </div>
+    <div class="grid g4">
+      <div class="card stat"><div class="k">Playing now (all games)</div><div class="v" id="ov-playing">–</div><div class="s" id="ov-playing-s"></div></div>
+      <div class="card stat"><div class="k">Total visits</div><div class="v" id="ov-visits">–</div><div class="s" id="ov-visits-s"></div></div>
+      <div class="card stat"><div class="k">Business income (tax year)</div><div class="v" id="ov-biz">£0</div><div class="s" id="ov-biz-s"></div></div>
+      <div class="card stat"><div class="k">Business expenses (tax year)</div><div class="v" id="ov-exp">£0</div><div class="s" id="ov-exp-s"></div></div>
+    </div>
+    <div class="card" id="ov-start"><h2>Getting started</h2>
+      <ol class="note" style="padding-left:18px;line-height:1.9">
+        <li><b>Accounts</b>: add your bank accounts and import a CSV statement from your banking app (Monzo, Starling, Revolut, Barclays, HSBC, Lloyds, Nationwide all export CSV).</li>
+        <li><b>Spending</b>: check the categories and tick anything that was a business cost (software, PC parts, Robux for ads, freelancers).</li>
+        <li><b>Investments</b>: add your stocks and crypto; prices update live.</li>
+        <li><b>Roblox</b>: your games are already listed; press Refresh to pull live stats.</li>
+        <li><b>Tax</b>: see your estimated bill for the tax year and what you can claim.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SPENDING -->
+  <section data-tab="spending">
+    <div class="card"><div class="row">
+      <select id="sp-period"></select>
+      <select id="sp-account"></select>
+      <input type="text" id="sp-search" class="grow" placeholder="Search transactions…">
+      <button class="btn" id="sp-add">+ Add transaction</button>
+    </div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Where it goes <span class="small dim" id="sp-total"></span></h2><div id="sp-donut"></div></div>
+      <div class="card"><h2>By month</h2><div id="sp-bars"></div><div class="grid g4" style="margin-top:10px" id="sp-stats"></div></div>
+    </div>
+    <div class="card"><h2>Transactions <span class="small dim" id="sp-count"></span></h2><div class="scroll"><table id="sp-table"></table></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="sp-more">Show more</button></div></div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section data-tab="accounts">
+    <div class="card"><h2>Accounts <span class="row"><button class="btn" id="ac-add">+ Add account</button><button class="btn pri" id="ac-import">⬆ Import bank CSV</button></span></h2><div class="scroll"><table id="ac-table"></table></div></div>
+    <div class="card"><h2>Live bank connection</h2>
+      <p class="note">Phase 2. A live link to your banks (Open Banking, read-only) needs a provider account in your name, such as Enable Banking or TrueLayer, plus a private route on your Cloudflare Worker. Until then, import CSV statements here. It takes about a minute per bank, and nothing leaves this browser.</p>
+    </div>
+  </section>
+
+  <!-- INVESTMENTS -->
+  <section data-tab="investments">
+    <div class="grid g4">
+      <div class="card stat"><div class="k">Total value</div><div class="v" id="in-total">£0</div><div class="s" id="in-total-s"></div></div>
+      <div class="card stat"><div class="k">Stocks &amp; funds</div><div class="v" id="in-stocks">£0</div><div class="s" id="in-stocks-s"></div></div>
+      <div class="card stat"><div class="k">Crypto</div><div class="v" id="in-crypto">£0</div><div class="s" id="in-crypto-s"></div></div>
+      <div class="card stat"><div class="k">Gain / loss</div><div class="v" id="in-gain">£0</div><div class="s" id="in-gain-s"></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Split</h2><div id="in-donut"></div></div>
+      <div class="card"><h2>Add a holding</h2>
+        <div class="row" style="margin-bottom:8px">
+          <select id="h-type"><option value="stock">Stock / ETF / fund</option><option value="crypto">Crypto</option><option value="other">Other (manual price)</option></select>
+          <select id="h-wrap"><option>General</option><option>Stocks &amp; Shares ISA</option><option>Lifetime ISA</option><option>Pension / SIPP</option><option>Exchange wallet</option></select>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="h-sym" placeholder="Symbol (AAPL, VUSA.L, BTC)" class="grow">
+          <input type="number" id="h-qty" placeholder="Quantity" step="any" style="width:110px">
+          <input type="number" id="h-cost" placeholder="Total paid £" step="any" style="width:120px">
+        </div>
+        <div class="row"><button class="btn pri" id="h-add">Add</button><span class="note">London stocks end in <b>.L</b> (VUSA.L). US stocks are plain (AAPL). Crypto uses its symbol (BTC, ETH, SOL).</span></div>
+      </div>
+    </div>
+    <div class="card"><h2>Holdings <span class="row"><span class="small dim" id="in-updated"></span><button class="btn" id="in-refresh">↻ Refresh prices</button></span></h2><div class="scroll"><table id="in-table"></table></div></div>
+    <p class="note">Values are for tracking only, not investment advice. Selling crypto or shares outside an ISA can create Capital Gains Tax (the Tax tab shows the yearly allowance).</p>
+  </section>
+
+  <!-- TAX -->
+  <section data-tab="tax">
+    <div class="card"><div class="row"><b>Tax year</b><select id="tx-year"></select><span class="note">UK self-employed (England, Wales &amp; NI rates). Estimates only, not tax advice. Check with HMRC or an accountant before filing.</span></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Your estimate</h2><div id="tx-calc"></div></div>
+      <div class="card"><h2>Other income this year</h2>
+        <p class="note" style="margin-bottom:8px">Fill in if you also have a job (PAYE). It changes which tax band your Roblox profit lands in.</p>
+        <div class="row" style="margin-bottom:6px"><span class="grow">Job wages (before tax)</span><input type="number" id="tx-emp" step="any" style="width:130px"></div>
+        <div class="row" style="margin-bottom:6px"><span class="grow">Tax already taken off wages</span><input type="number" id="tx-paye" step="any" style="width:130px"></div>
+        <div class="row" style="margin-bottom:6px"><span class="grow">Other business income not in your bank imports (£)</span><input type="number" id="tx-extra" step="any" style="width:130px"></div>
+        <div class="row" style="margin-bottom:6px"><span class="grow">Months you worked from home 25+ hrs</span><input type="number" id="tx-home" min="0" max="12" style="width:130px"></div>
+        <div class="row"><span class="grow">Average home-working hours per month</span><select id="tx-homeband" style="width:130px"><option value="10">25–50 hrs</option><option value="18">51–100 hrs</option><option value="26">101+ hrs</option></select></div>
+        <h3>Deadlines</h3><div class="note" id="tx-dates"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Business expenses this year <span class="small dim" id="tx-exp-count"></span></h2><div class="scroll"><table id="tx-exp"></table></div></div>
+    <div class="card"><h2>What a Roblox developer can usually claim</h2><div class="note" id="tx-guide"></div></div>
+  </section>
+
+  <!-- ROBLOX -->
+  <section data-tab="roblox">
+    <div class="grid g4">
+      <div class="card stat"><div class="k">Playing now</div><div class="v" id="rb-playing">–</div><div class="s" id="rb-playing-s"></div></div>
+      <div class="card stat"><div class="k">Total visits</div><div class="v" id="rb-visits">–</div><div class="s" id="rb-visits-s"></div></div>
+      <div class="card stat"><div class="k">Favourites</div><div class="v" id="rb-fav">–</div><div class="s" id="rb-fav-s"></div></div>
+      <div class="card stat"><div class="k">Like ratio</div><div class="v" id="rb-like">–</div><div class="s" id="rb-like-s"></div></div>
+    </div>
+    <div class="card"><h2>My games <span class="row"><span class="small dim" id="rb-updated"></span><button class="btn" id="rb-find">🔎 Find my games</button><button class="btn pri" id="rb-refresh">↻ Refresh stats</button></span></h2>
+      <div class="scroll"><table id="rb-table"></table></div>
+      <p class="note" id="rb-msg" style="margin-top:8px"></p>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Visits over time (all games)</h2><div id="rb-trend"></div><p class="note">A point is saved each day you open this page. Phase 2 can save one every day automatically.</p></div>
+      <div class="card"><h2>DevEx &amp; Robux</h2>
+        <div class="row" style="margin-bottom:8px"><span class="grow">Robux balance now</span><input type="number" id="rb-robux" style="width:130px"></div>
+        <div class="row" style="margin-bottom:8px"><span class="grow">DevEx rate ($ per Robux)</span><input type="number" id="rb-rate" step="0.0001" style="width:130px"></div>
+        <div class="row" style="margin-bottom:8px"><label class="grow"><input type="checkbox" id="rb-count"> Count the Robux value in net worth</label></div>
+        <p class="note" id="rb-robux-val"></p>
+        <h3>DevEx cash-outs</h3>
+        <div class="row" style="margin-bottom:8px"><input type="date" id="dx-date"><input type="number" id="dx-robux" placeholder="Robux" style="width:110px"><input type="number" id="dx-gbp" placeholder="£ received" step="any" style="width:110px"><button class="btn" id="dx-add">Add</button></div>
+        <div class="scroll"><table id="dx-table"></table></div>
+        <p class="note">DevEx money counts as business income when it lands in your bank. If you import that bank statement, it's picked up automatically (category "DevEx / Roblox income"), so you don't need to add it twice.</p>
+      </div>
+    </div>
+    <div class="card"><h2>Roblox IDs used to find games</h2>
+      <div class="row" style="margin-bottom:6px"><span>User ID</span><input type="text" id="rb-user" style="width:140px"><span>Group IDs</span><input type="text" id="rb-groups" class="grow" placeholder="comma separated"></div>
+      <p class="note">Coming in Phase 2: revenue, daily users, retention and session time. Roblox only shows these on the Creator Hub, so they'll come from its CSV export or Open Cloud.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-tab="settings">
+    <div class="grid g2">
+      <div class="card"><h2>Backup</h2>
+        <p class="note" style="margin-bottom:10px">Your data only lives in this browser. Download an encrypted backup now and then (it needs your passphrase to open). Use it to move to another device.</p>
+        <div class="row"><button class="btn pri" id="st-export">⬇ Download backup</button><button class="btn" id="st-import">⬆ Restore backup</button></div>
+      </div>
+      <div class="card"><h2>Passphrase</h2>
+        <div class="row" style="margin-bottom:6px"><input type="password" id="st-new1" placeholder="New passphrase" class="grow"><input type="password" id="st-new2" placeholder="Again" class="grow"></div>
+        <button class="btn" id="st-pass">Change passphrase</button>
+        <p class="note" style="margin-top:8px">If you forget it, the data can't be recovered. Only the backup file plus the old passphrase can bring it back.</p>
+      </div>
+      <div class="card"><h2>Cloudflare Worker</h2>
+        <div class="row"><input type="url" id="st-worker" class="grow"><button class="btn" id="st-worker-test">Test</button></div>
+        <p class="note" id="st-worker-msg" style="margin-top:8px">Used for live Roblox stats and stock prices (Roblox and Yahoo block direct calls from web pages).</p>
+      </div>
+      <div class="card"><h2>Categories &amp; rules</h2>
+        <p class="note" style="margin-bottom:8px">When you change a transaction's category and choose "all like this", a rule is saved here and used for future imports.</p>
+        <div class="scroll"><table id="st-rules"></table></div>
+      </div>
+      <div class="card"><h2>Danger zone</h2><button class="btn danger" id="st-wipe">Delete all money data in this browser</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- Import modal -->
+<div class="modal" id="imp-modal"><div class="card">
+  <h2>Import bank statement <button class="btn" data-close>✕</button></h2>
+  <div class="row" style="margin-bottom:10px"><input type="file" id="imp-file" accept=".csv,text/csv"><span class="note">Download a CSV from your banking app or website, then pick it here.</span></div>
+  <div id="imp-map" class="hide">
+    <div class="row" style="margin-bottom:8px"><span>Into account</span><select id="imp-acc"></select><input type="text" id="imp-newacc" placeholder="New account name" class="hide"></div>
+    <div class="grid g4" id="imp-cols" style="margin-bottom:8px"></div>
+    <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="imp-flip"> Flip signs (if spending shows as positive)</label><label><input type="checkbox" id="imp-dmy" checked> Dates are day/month/year</label></div>
+    <div class="scroll"><table id="imp-preview"></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="imp-go">Import</button><span class="note" id="imp-msg"></span></div>
+  </div>
+</div></div>
+
+<!-- Add account / transaction modal -->
+<div class="modal" id="form-modal"><div class="card" style="max-width:520px"><h2><span id="form-title"></span> <button class="btn" data-close>✕</button></h2><div id="form-body"></div></div></div>
+<input type="file" id="restore-file" accept=".json,application/json" class="hide">
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =================== constants =================== */
+const VAULT_KEY='jt_money_vault_v1';
+const DEFAULT_WORKER='https://jackstools.jckbird.workers.dev';
+const PALETTE=['#2a7fa5','#e0896b','#4fb08a','#d8b04a','#8a6fc8','#d46a9a','#5bb7c9','#9aa95a','#c47a4f','#6c8fd6','#b5655f','#57a3a0','#a0a0a0'];
+// kind: out | in | move. biz: default "business" tick. use: share that's business when ticked (phone/internet).
+const CATS=[
+  {n:'Groceries',k:'out'},{n:'Eating out & takeaway',k:'out'},{n:'Transport & fuel',k:'out'},{n:'Shopping',k:'out'},
+  {n:'Bills & utilities',k:'out'},{n:'Rent & housing',k:'out'},{n:'Subscriptions',k:'out'},{n:'Entertainment & games',k:'out'},
+  {n:'Health & personal care',k:'out'},{n:'Holidays & travel',k:'out'},{n:'Gifts & family',k:'out'},{n:'Cash withdrawals',k:'out'},
+  {n:'Software & AI tools',k:'out',biz:true},{n:'Computer & equipment',k:'out',biz:true},{n:'Roblox ads & Robux',k:'out',biz:true},
+  {n:'Freelancers & contractors',k:'out',biz:true},{n:'Game assets & plugins',k:'out',biz:true},{n:'Phone & internet',k:'out',use:.5},
+  {n:'Courses & learning',k:'out',biz:true},{n:'Bank & payment fees',k:'out'},{n:'Tax payments',k:'out'},{n:'Other spending',k:'out'},
+  {n:'DevEx / Roblox income',k:'in',biz:true},{n:'Other business income',k:'in',biz:true},{n:'Wages',k:'in'},{n:'Refunds',k:'in'},{n:'Other income',k:'in'},
+  {n:'Transfers & savings',k:'move'}
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.n,c]));
+const DEFAULT_RULES=[
+  ['tesco|sainsbury|asda|aldi|lidl|morrisons|waitrose|co-op|coop|iceland|m&s food|ocado','Groceries'],
+  ['mcdonald|kfc|greggs|deliveroo|just eat|uber \\*?eats|nando|costa|starbucks|pret|subway|domino|pizza|burger','Eating out & takeaway'],
+  ['uber(?! \\*?eats)|tfl|trainline|national rail|shell|bp |esso|texaco|petrol|stagecoach|arriva|bolt\\.eu','Transport & fuel'],
+  ['amazon|ebay|argos|primark|jd sports|asos|ikea|currys(?!.*business)','Shopping'],
+  ['netflix|spotify|disney|youtube premium|now tv|prime video|apple\\.com/bill|audible','Subscriptions'],
+  ['xbox|playstation|steam|nintendo|epic games|cinema|odeon|vue','Entertainment & games'],
+  ['openai|chatgpt|anthropic|claude\\.ai|adobe|github|cloudflare|meshy|tripo|midjourney|ionos|namecheap|godaddy|notion|figma|canva|elevenlabs|higgsfield|suno','Software & AI tools'],
+  ['roblox','Roblox ads & Robux'],
+  ['fiverr|upwork|paypal \\*?fiverr','Freelancers & contractors'],
+  ['blender ?market|cgtrader|sketchfab|turbosquid|itch\\.io','Game assets & plugins'],
+  ['vodafone|\\bee\\b|o2|three|virgin media|\\bbt\\b|sky |plusnet|talktalk|giffgaff|tesco mobile','Phone & internet'],
+  ['udemy|skillshare|coursera|domestika','Courses & learning'],
+  ['hmrc','Tax payments'],
+  ['devex|tipalti|roblox corp','DevEx / Roblox income'],
+  ['salary|payroll|wages','Wages'],
+  ['octopus|british gas|edf|e\\.on|eon next|ovo|water|council tax|tv licen','Bills & utilities'],
+  ['rent|landlord|mortgage','Rent & housing'],
+  ['atm|cash withdrawal|link ','Cash withdrawals'],
+  ['transfer|to savings|savings pot|\\bpot\\b|from savings|standing order to','Transfers & savings']
+];
+const BANK_CAT_MAP={groceries:'Groceries',eating_out:'Eating out & takeaway','eating out':'Eating out & takeaway',transport:'Transport & fuel',shopping:'Shopping',bills:'Bills & utilities',entertainment:'Entertainment & games',holidays:'Holidays & travel',personal_care:'Health & personal care','personal care':'Health & personal care',transfers:'Transfers & savings',savings:'Transfers & savings',income:'Other income',cash:'Cash withdrawals',gifts:'Gifts & family',family:'Gifts & family'};
+// UK tax years (England/Wales/NI). Thresholds frozen; Class 4 NI 6%/2% since April 2024.
+const TAX={pa:12570,taper:100000,basicTop:50270,higherTop:125140,rates:[.2,.4,.45],c4Lower:12570,c4Upper:50270,c4Main:.06,c4Add:.02,tradingAllowance:1000,cgtAllowance:3000};
+const CRYPTO_IDS={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LTC:'litecoin',DOT:'polkadot',LINK:'chainlink',AVAX:'avalanche-2',MATIC:'matic-network',POL:'polygon-ecosystem-token',BNB:'binancecoin',USDT:'tether',USDC:'usd-coin',SHIB:'shiba-inu',TRX:'tron',XLM:'stellar',ATOM:'cosmos',PEPE:'pepe',SUI:'sui',TON:'the-open-network',HBAR:'hedera-hashgraph',ARB:'arbitrum',OP:'optimism'};
+// Jack's games found 5 Dec 2026 (universe ids) + his Roblox user and admin groups
+const START_GAMES=[10768001644,10768785991,10779221581,10771356056,10775199016,10766846122,10778076294];
+const START_NAMES={10768001644:'+1 Ride Pets to Fight',10768785991:'+1 Forge An Anime (Anime Evolutions)',10779221581:'+1 Forge an Anime',10771356056:'Card Duels',10775199016:'+1 Grow an Arm',10766846122:'Summon Anime To Fight',10778076294:'Mantis Evolution'};
+const START_ROBLOX={userId:'141084458',groups:'125189737,392509597,500048325,848859653,839569036,614735275,45323344,496479009,759822566'};
+
+/* =================== state & vault =================== */
+let S=null,KEY=null,SALT=null,saveTimer=null;
+function freshState(){return{v:1,accounts:[],txns:[],rules:[],holdings:[],prices:{},pricesAt:0,fx:{USD:0.79},taxInputs:{},
+  roblox:{userId:START_ROBLOX.userId,groups:START_ROBLOX.groups,games:START_GAMES.map(id=>({id,name:START_NAMES[id]||'',track:true})),snaps:{},updated:0,robux:0,rate:0.0038,countRobux:false},
+  devex:[],settings:{worker:DEFAULT_WORKER}};}
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function sealState(key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(S)));return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)});}
+async function openSealed(text,pass){const o=JSON.parse(text);const salt=unb64(o.salt);const key=await deriveKey(pass,salt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct));return{state:JSON.parse(td.decode(pt)),key,salt};}
+function readVault(){try{return localStorage.getItem(VAULT_KEY);}catch{return null;}}
+function save(){$('saved-state').textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{localStorage.setItem(VAULT_KEY,await sealState(KEY,SALT));$('saved-state').textContent='Saved · encrypted';}catch(e){$('saved-state').textContent='Not saved!';toast('Could not save: '+e.message);}},400);}
+function migrate(s){const f=freshState();for(const k in f)if(s[k]===undefined)s[k]=f[k];for(const k in f.roblox)if(s.roblox[k]===undefined)s.roblox[k]=f.roblox[k];return s;}
+
+/* =================== helpers =================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const gbp=(n,dp)=>{n=Number(n)||0;const d=dp??(Math.abs(n)>=1000?0:2);return(n<0?'-':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const num=n=>(Number(n)||0).toLocaleString('en-GB');
+const short=n=>{n=Number(n)||0;if(Math.abs(n)>=1e9)return(n/1e9).toFixed(2)+'B';if(Math.abs(n)>=1e6)return(n/1e6).toFixed(2)+'M';if(Math.abs(n)>=1e4)return(n/1e3).toFixed(1)+'K';return num(n);};
+const pct=(a,b)=>b?(a/b*100):0;
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const monthKey=d=>d.slice(0,7);
+const monthName=k=>new Date(k+'-01T00:00:00').toLocaleString('en-GB',{month:'short',year:'2-digit'});
+function taxYearOf(d){const y=+d.slice(0,4),md=d.slice(5);return md>='04-06'?y:y-1;} // start year
+const tyLabel=y=>`${y}/${String((y+1)%100).padStart(2,'0')}`;
+const tyRange=y=>[`${y}-04-06`,`${y+1}-04-05`];
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+function colorFor(i){return PALETTE[i%PALETTE.length];}
+
+/* =================== charts (plain SVG) =================== */
+function donut(el,items,centerTop,centerSub){
+  items=items.filter(i=>i.v>0);const tot=items.reduce((a,b)=>a+b.v,0);
+  if(!tot){el.innerHTML='<div class="empty">Nothing here yet.</div>';return;}
+  const R=70,C=2*Math.PI*R;let off=0,segs='';
+  items.forEach((it,i)=>{const len=it.v/tot*C;segs+=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${it.c||colorFor(i)}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"><title>${esc(it.l)}: ${gbp(it.v)}</title></circle>`;off+=len;});
+  const legend=items.map((it,i)=>`<div><i style="background:${it.c||colorFor(i)}"></i><span>${esc(it.l)}</span><b>${it.fmt?it.fmt(it.v):gbp(it.v)} · ${pct(it.v,tot).toFixed(1)}%</b></div>`).join('');
+  el.innerHTML=`<div class="donutbox"><svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="breakdown">${segs}<text x="90" y="88" text-anchor="middle" font-family="DM Serif Display,serif" font-size="20" fill="#1a3a4a">${esc(centerTop)}</text><text x="90" y="108" text-anchor="middle" font-size="11" fill="#5a9ab5">${esc(centerSub||'')}</text></svg><div class="legend">${legend}</div></div>`;
+}
+function bars(el,rows){ // rows [{l,a,b}] a=in (green) b=out (red)
+  if(!rows.length||rows.every(r=>!r.a&&!r.b)){el.innerHTML='<div class="empty">Import a statement to see this.</div>';return;}
+  const W=520,H=190,pad=26,max=Math.max(...rows.flatMap(r=>[r.a,r.b]),1),bw=(W-pad)/rows.length;
+  let g='';rows.forEach((r,i)=>{const x=pad+i*bw,h1=r.a/max*(H-40),h2=r.b/max*(H-40),w=Math.min(18,bw/3);
+    g+=`<rect x="${x+bw/2-w-1}" y="${H-20-h1}" width="${w}" height="${h1}" rx="3" fill="#4fb08a"><title>${esc(r.l)} in: ${gbp(r.a)}</title></rect><rect x="${x+bw/2+1}" y="${H-20-h2}" width="${w}" height="${h2}" rx="3" fill="#e0896b"><title>${esc(r.l)} out: ${gbp(r.b)}</title></rect><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="#5a9ab5">${esc(r.l)}</text>`;});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="in vs out"><text x="0" y="12" font-size="10" fill="#5a9ab5">${gbp(max,0)}</text>${g}</svg><div class="legend" style="flex-direction:row;gap:16px"><div><i style="background:#4fb08a"></i>In</div><div><i style="background:#e0896b"></i>Out</div></div>`;
+}
+function line(el,pts,fmt){ // pts [{d,v}]
+  if(pts.length<2){el.innerHTML='<div class="empty">Needs at least two days of data. Come back tomorrow.</div>';return;}
+  const W=520,H=170,min=Math.min(...pts.map(p=>p.v)),max=Math.max(...pts.map(p=>p.v)),span=max-min||1;
+  const xy=pts.map((p,i)=>[10+i/(pts.length-1)*(W-20),H-24-(p.v-min)/span*(H-44)]);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#2a7fa5" stroke-width="2.5" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#2a7fa5"><title>${pts[i].d}: ${fmt(pts[i].v)}</title></circle>`).join('')}<text x="10" y="12" font-size="10" fill="#5a9ab5">${fmt(max)}</text><text x="10" y="${H-6}" font-size="10" fill="#5a9ab5">${pts[0].d}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="10" fill="#5a9ab5">${pts[pts.length-1].d}</text></svg>`;
+}
+
+/* =================== categorising =================== */
+function categorise(desc,amount,bankCat){
+  const d=desc.toLowerCase();
+  for(const r of S.rules)if(r.m&&d.includes(r.m.toLowerCase()))return r.c;
+  for(const [re,c] of DEFAULT_RULES){if(new RegExp(re,'i').test(d)){if(CAT[c].k==='in'&&amount<0)continue;if(CAT[c].k==='out'&&amount>0&&c!=='Transfers & savings')return'Refunds';return c;}}
+  const bc=BANK_CAT_MAP[(bankCat||'').toLowerCase().trim()];if(bc)return bc;
+  return amount>=0?'Other income':'Other spending';
+}
+const isBiz=t=>t.biz!==undefined?t.biz:!!(CAT[t.cat]&&(CAT[t.cat].biz||CAT[t.cat].use));
+const bizShare=t=>(CAT[t.cat]&&CAT[t.cat].use&&t.biz===undefined)?CAT[t.cat].use:(t.share??1);
+const kindOf=t=>(CAT[t.cat]||{}).k||(t.amt>=0?'in':'out');
+
+/* =================== CSV import =================== */
+function parseCSV(text){text=text.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}else f+=c;}
+  row.push(f);if(row.some(x=>x.trim()!==''))rows.push(row);return rows;}
+function findHeaderRow(rows){for(let i=0;i<Math.min(rows.length,15);i++){const h=rows[i].join(' ').toLowerCase();if(/date/.test(h)&&/(amount|paid|money|debit|credit|value|in|out)/.test(h))return i;}return 0;}
+function guessCols(h){const L=h.map(x=>x.toLowerCase().trim());const find=re=>L.findIndex(x=>re.test(x));
+  return{date:find(/^(transaction |posting |booking |completed |started )?date|^date/),
+    desc:(()=>{let i=find(/^name$|^merchant|^payee/);if(i<0)i=find(/description|details|narrative|memo|reference|transaction$/);return i;})(),
+    amount:find(/^amount|^value|amount \(gbp\)|^gbp/),inn:find(/paid in|money in|^credit|^in$|credit amount/),out:find(/paid out|money out|^debit|^out$|debit amount/),
+    bal:find(/balance/),cat:find(/^category/)};}
+function parseMoney(s){if(s==null)return NaN;s=String(s).trim();if(!s)return NaN;let neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s)||/\bdr\b/i.test(s);s=s.replace(/[£$€,\s()]|cr|dr/gi,'').replace(/-/g,'');const n=parseFloat(s);return isNaN(n)?NaN:(neg?-n:n);}
+function parseDate(s,dmy){s=String(s||'').trim();let m;
+  if((m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)))return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if((m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))){let y=m[3].length===2?'20'+m[3]:m[3];const a=dmy?m[1]:m[2],b=dmy?m[2]:m[1];return`${y}-${b.padStart(2,'0')}-${a.padStart(2,'0')}`;}
+  const d=new Date(s);return isNaN(d)?null:new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
+let IMP=null;
+function openImport(){IMP=null;$('imp-file').value='';$('imp-map').classList.add('hide');openModal('imp-modal');}
+$('imp-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;const rows=parseCSV(await file.text());if(rows.length<2){toast('That file has no rows.');return;}
+  const hi=findHeaderRow(rows);IMP={head:rows[hi],rows:rows.slice(hi+1).filter(r=>r.length>1),name:file.name,cols:guessCols(rows[hi])};
+  const opts=i=>`<option value="-1">(none)</option>`+IMP.head.map((h,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(h)}</option>`).join('');
+  const lab={date:'Date',desc:'Description',amount:'Amount (+/-)',inn:'Money in',out:'Money out',bal:'Balance',cat:'Bank category'};
+  $('imp-cols').innerHTML=Object.keys(lab).map(k=>`<label class="small">${lab[k]}<br><select data-col="${k}" style="width:100%">${opts(IMP.cols[k])}</select></label>`).join('');
+  $('imp-cols').querySelectorAll('select').forEach(s=>s.onchange=()=>{IMP.cols[s.dataset.col]=+s.value;previewImport();});
+  fillAccountSelect($('imp-acc'),true);const guess=S.accounts.find(a=>file.name.toLowerCase().includes(a.name.toLowerCase().split(' ')[0]));if(guess)$('imp-acc').value=guess.id;$('imp-acc').onchange();
+  $('imp-map').classList.remove('hide');previewImport();};
+$('imp-acc').onchange=()=>$('imp-newacc').classList.toggle('hide',$('imp-acc').value!=='__new');
+$('imp-flip').onchange=previewImport;$('imp-dmy').onchange=previewImport;
+function importedRows(){const c=IMP.cols,flip=$('imp-flip').checked,dmy=$('imp-dmy').checked;const out=[];
+  for(const r of IMP.rows){const date=c.date>=0?parseDate(r[c.date],dmy):null;let amt=NaN;
+    if(c.amount>=0)amt=parseMoney(r[c.amount]);
+    if(isNaN(amt)&&(c.inn>=0||c.out>=0)){const i=c.inn>=0?parseMoney(r[c.inn]):NaN,o=c.out>=0?parseMoney(r[c.out]):NaN;amt=(isNaN(i)?0:Math.abs(i))-(isNaN(o)?0:Math.abs(o));if(isNaN(i)&&isNaN(o))amt=NaN;}
+    if(!date||isNaN(amt)||amt===0)continue;if(flip)amt=-amt;
+    out.push({date,amt:Math.round(amt*100)/100,desc:(c.desc>=0?r[c.desc]:'').trim()||'(no description)',bal:c.bal>=0?parseMoney(r[c.bal]):NaN,bankCat:c.cat>=0?r[c.cat]:''});}
+  return out;}
+function previewImport(){const rows=importedRows();$('imp-preview').innerHTML='<tr><th>Date</th><th>Description</th><th class="n">Amount</th><th>Category</th></tr>'+rows.slice(0,6).map(r=>`<tr><td>${r.date}</td><td>${esc(r.desc)}</td><td class="n ${r.amt<0?'neg':'pos'}">${gbp(r.amt,2)}</td><td>${esc(categorise(r.desc,r.amt,r.bankCat))}</td></tr>`).join('');$('imp-msg').textContent=`${rows.length} transactions found`;}
+$('imp-go').onclick=()=>{const rows=importedRows();if(!rows.length){toast('No transactions found. Check the columns.');return;}
+  let accId=$('imp-acc').value;if(accId==='__new'){const name=$('imp-newacc').value.trim()||IMP.name.replace(/\.csv$/i,'');accId=uid();S.accounts.push({id:accId,name,type:'bank',bal:0,balAt:''});}
+  const seen=new Set(S.txns.filter(t=>t.acc===accId).map(t=>t.date+'|'+t.amt+'|'+t.desc.toLowerCase()));let added=0,dup=0;
+  for(const r of rows){const k=r.date+'|'+r.amt+'|'+r.desc.toLowerCase();if(seen.has(k)){dup++;continue;}seen.add(k);S.txns.push({id:uid(),acc:accId,date:r.date,amt:r.amt,desc:r.desc,cat:categorise(r.desc,r.amt,r.bankCat)});added++;}
+  // balance: newest row that has a balance column
+  const withBal=rows.filter(r=>!isNaN(r.bal)).sort((a,b)=>a.date<b.date?1:-1);const acc=S.accounts.find(a=>a.id===accId);
+  if(withBal.length&&(!acc.balAt||withBal[0].date>=acc.balAt)){acc.bal=withBal[0].bal;acc.balAt=withBal[0].date;}
+  save();closeModals();renderAll();toast(`Imported ${added} new transactions${dup?`, skipped ${dup} already there`:''}.`);};
+
+/* =================== modals & forms =================== */
+function openModal(id){$(id).classList.add('on');}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModals);
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals();}));
+function fillAccountSelect(sel,withNew,withAll){sel.innerHTML=(withAll?'<option value="">All accounts</option>':'')+S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')+(withNew?'<option value="__new">+ New account…</option>':'');}
+function form(title,html,onSave){$('form-title').textContent=title;$('form-body').innerHTML=html+'<div class="row" style="margin-top:12px"><button class="btn pri" id="f-save">Save</button></div>';$('f-save').onclick=()=>{if(onSave()!==false){save();closeModals();renderAll();}};openModal('form-modal');}
+function accountForm(a){const n=!a;a=a||{id:uid(),name:'',type:'bank',bal:0,balAt:todayISO()};
+  form(n?'Add account':'Edit account',`<div class="grid" style="gap:8px"><input type="text" id="fa-name" placeholder="Name (e.g. Monzo current)" value="${esc(a.name)}"><select id="fa-type">${[['bank','Current account'],['savings','Savings / ISA cash'],['cash','Cash'],['card','Credit card'],['other','Other']].map(([v,l])=>`<option value="${v}" ${a.type===v?'selected':''}>${l}</option>`).join('')}</select><label class="small">Balance now (£, negative for credit card debt)<br><input type="number" id="fa-bal" step="any" value="${a.bal}" style="width:100%"></label></div>`,
+  ()=>{a.name=$('fa-name').value.trim()||'Account';a.type=$('fa-type').value;a.bal=+$('fa-bal').value||0;a.balAt=todayISO();if(n)S.accounts.push(a);});}
+function txnForm(){if(!S.accounts.length){toast('Add an account first.');return;}
+  form('Add transaction',`<div class="grid" style="gap:8px"><input type="date" id="ft-date" value="${todayISO()}"><input type="text" id="ft-desc" placeholder="Description"><input type="number" id="ft-amt" step="any" placeholder="Amount (negative = spent)"><select id="ft-acc"></select><select id="ft-cat">${catOptions('')}</select></div>`,
+  ()=>{const amt=+$('ft-amt').value;if(!amt){toast('Enter an amount');return false;}const desc=$('ft-desc').value.trim()||'Manual entry';S.txns.push({id:uid(),acc:$('ft-acc').value,date:$('ft-date').value||todayISO(),amt,desc,cat:$('ft-cat').value||categorise(desc,amt)});});
+  fillAccountSelect($('ft-acc'));}
+const catOptions=sel=>(sel===''?'<option value="">Auto</option>':'')+CATS.map(c=>`<option ${c.n===sel?'selected':''}>${esc(c.n)}</option>`).join('');
+
+/* =================== tabs =================== */
+const TABS=[['overview','Overview'],['spending','Spending'],['accounts','Accounts'],['investments','Stocks & crypto'],['tax','Tax'],['roblox','Roblox games'],['settings','Settings']];
+let TAB='overview';
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" data-k="${k}">${l}</button>`).join('');
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k)showTab(k);};
+function showTab(k){TAB=k;try{localStorage.setItem('jt_money_tab',k);}catch{}document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('section[data-tab]').forEach(s=>s.classList.toggle('hide',s.dataset.tab!==k));renderAll();}
+
+/* =================== numbers =================== */
+function cashTotal(){return S.accounts.reduce((a,b)=>a+(+b.bal||0),0);}
+function holdingValue(h){const p=h.manual?h.price:(S.prices[h.type+':'+h.sym]??h.price);return p!=null?p*h.qty:null;}
+function invTotals(){let st=0,cr=0,cost=0,valued=0;for(const h of S.holdings){const v=holdingValue(h);if(v==null)continue;valued++;cost+=+h.cost||0;if(h.type==='crypto')cr+=v;else st+=v;}return{st,cr,tot:st+cr,cost,valued};}
+function robuxValue(){return(S.roblox.robux||0)*(S.roblox.rate||0)*(S.fx.USD||0.79);}
+function txnsIn(from,to,acc){return S.txns.filter(t=>t.date>=from&&t.date<=to&&(!acc||t.acc===acc));}
+function taxCalc(y){
+  const[from,to]=tyRange(y);const inp=S.taxInputs[y]||{};const list=txnsIn(from,to);
+  const bizIncome=list.filter(t=>t.amt>0&&kindOf(t)==='in'&&isBiz(t)).reduce((a,t)=>a+t.amt,0)+(+inp.extra||0);
+  const expTx=list.filter(t=>t.amt<0&&kindOf(t)==='out'&&isBiz(t));
+  const expenses=expTx.reduce((a,t)=>a+Math.abs(t.amt)*bizShare(t),0);
+  const home=(+inp.home||0)*(+inp.homeband||10);
+  const actual=expenses+home;const useAllowance=TAX.tradingAllowance>actual;const deduction=useAllowance?Math.min(TAX.tradingAllowance,bizIncome):actual;
+  const profit=Math.max(0,bizIncome-deduction);const emp=+inp.emp||0,paye=+inp.paye||0;
+  const total=profit+emp;let pa=TAX.pa;if(total>TAX.taper)pa=Math.max(0,TAX.pa-(total-TAX.taper)/2);
+  const taxable=Math.max(0,total-pa);const basicBand=TAX.basicTop-TAX.pa;
+  const b1=Math.min(taxable,basicBand),b2=Math.min(Math.max(0,taxable-basicBand),TAX.higherTop-pa-basicBand),b3=Math.max(0,taxable-b1-b2);
+  const incomeTax=b1*TAX.rates[0]+b2*TAX.rates[1]+b3*TAX.rates[2];
+  const c4=Math.max(0,Math.min(profit,TAX.c4Upper)-TAX.c4Lower)*TAX.c4Main+Math.max(0,profit-TAX.c4Upper)*TAX.c4Add;
+  const owed=Math.max(0,incomeTax-paye)+c4;
+  return{from,to,bizIncome,expenses,home,actual,useAllowance,deduction,profit,emp,paye,pa,taxable,b1,b2,b3,incomeTax,c4,owed,expTx,mustRegister:bizIncome>TAX.tradingAllowance};
+}
+
+/* =================== renders =================== */
+function renderAll(){if(!S)return;({overview:renderOverview,spending:renderSpending,accounts:renderAccounts,investments:renderInvestments,tax:renderTax,roblox:renderRoblox,settings:renderSettings})[TAB]();}
+function spendByCat(list){const m={};for(const t of list){if(t.amt<0&&kindOf(t)==='out'&&t.cat!=='Tax payments')m[t.cat]=(m[t.cat]||0)-t.amt;}return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+function topN(entries,n=9){const top=entries.slice(0,n),rest=entries.slice(n).reduce((a,b)=>a+b[1],0);const items=top.map(([l,v],i)=>({l,v,c:colorFor(i)}));if(rest>0)items.push({l:'Everything else',v:rest,c:'#a0a0a0'});return items;}
+function monthRows(n,acc){const now=new Date();const rows=[];for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.toISOString().slice(0,7);const list=S.txns.filter(t=>monthKey(t.date)===k&&(!acc||t.acc===acc));rows.push({l:monthName(k),a:list.filter(t=>t.amt>0&&kindOf(t)==='in').reduce((x,t)=>x+t.amt,0),b:list.filter(t=>t.amt<0&&kindOf(t)==='out').reduce((x,t)=>x-t.amt,0)});}return rows;}
+function renderOverview(){
+  const cash=cashTotal(),inv=invTotals(),rb=S.roblox.countRobux?robuxValue():0;
+  $('ov-net').textContent=gbp(cash+inv.tot+rb);$('ov-net-s').textContent=`cash ${gbp(cash)} + investments ${gbp(inv.tot)}${rb?` + Robux ${gbp(rb)}`:''}`;
+  $('ov-cash').textContent=gbp(cash);$('ov-cash-s').textContent=`${S.accounts.length} account${S.accounts.length===1?'':'s'}`;
+  $('ov-inv').textContent=gbp(inv.tot);$('ov-inv-s').innerHTML=inv.cost?`<span class="${inv.tot>=inv.cost?'pos':'neg'}">${gbp(inv.tot-inv.cost)} (${pct(inv.tot-inv.cost,inv.cost).toFixed(1)}%)</span>`:'add holdings in Stocks & crypto';
+  const y=taxYearOf(todayISO()),tc=taxCalc(y);$('ov-tax').textContent=gbp(tc.owed);$('ov-tax-s').textContent=`estimate for ${tyLabel(y)}, due 31 Jan ${y+2}`;
+  $('ov-biz').textContent=gbp(tc.bizIncome);$('ov-biz-s').textContent=tc.mustRegister?'over £1,000: Self Assessment needed':'under the £1,000 trading allowance';
+  $('ov-exp').textContent=gbp(tc.expenses);$('ov-exp-s').textContent=`${tc.expTx.length} business transactions`;
+  const mk=todayISO().slice(0,7),ml=S.txns.filter(t=>monthKey(t.date)===mk);const sp=spendByCat(ml);const tot=sp.reduce((a,b)=>a+b[1],0);
+  $('ov-month-label').textContent=monthName(mk);donut($('ov-donut'),topN(sp),gbp(tot,0),'spent');
+  bars($('ov-bars'),monthRows(6));
+  const g=robloxTotals();$('ov-playing').textContent=g?num(g.playing):'–';$('ov-playing-s').textContent=g?`${g.n} games tracked`:'open Roblox games → Refresh';
+  $('ov-visits').textContent=g?short(g.visits):'–';$('ov-visits-s').textContent=g&&g.visitDelta!=null?`+${short(g.visitDelta)} ${g.deltaLabel}`:'';
+  $('ov-start').classList.toggle('hide',S.txns.length>0&&S.holdings.length>0);
+}
+let spLimit=100;
+function spendPeriod(){const v=$('sp-period').value,t=todayISO(),now=new Date();
+  if(v==='this')return[t.slice(0,7)+'-01',t];
+  if(v==='last'){const d=new Date(now.getFullYear(),now.getMonth()-1,1),e=new Date(now.getFullYear(),now.getMonth(),0);return[d.toISOString().slice(0,10),new Date(e.getTime()-e.getTimezoneOffset()*6e4).toISOString().slice(0,10)];}
+  if(v==='3m'){const d=new Date(now.getFullYear(),now.getMonth()-2,1);return[d.toISOString().slice(0,10),t];}
+  if(v==='12m'){const d=new Date(now.getFullYear(),now.getMonth()-11,1);return[d.toISOString().slice(0,10),t];}
+  if(v.startsWith('ty'))return tyRange(+v.slice(2));return['0000','9999'];}
+function renderSpending(){
+  const ps=$('sp-period');if(!ps.options.length){const ty=taxYearOf(todayISO());ps.innerHTML=[['this','This month'],['last','Last month'],['3m','Last 3 months'],['12m','Last 12 months'],['ty'+ty,'Tax year '+tyLabel(ty)],['ty'+(ty-1),'Tax year '+tyLabel(ty-1)],['all','All time']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');}
+  const as=$('sp-account'),keep=as.value;fillAccountSelect(as,false,true);as.value=keep;
+  const[from,to]=spendPeriod(),acc=as.value,q=$('sp-search').value.trim().toLowerCase();
+  let list=txnsIn(from,to,acc);const sp=spendByCat(list),tot=sp.reduce((a,b)=>a+b[1],0);
+  const inc=list.filter(t=>t.amt>0&&kindOf(t)==='in').reduce((a,t)=>a+t.amt,0);
+  $('sp-total').textContent=gbp(tot)+' spent';donut($('sp-donut'),topN(sp,12),gbp(tot,0),'spent');
+  bars($('sp-bars'),monthRows(12,acc));
+  const start=from==='0000'?list.reduce((m,t)=>t.date<m?t.date:m,todayISO()):from;
+  const days=Math.max(1,Math.round((Math.min(new Date(to),new Date())-new Date(start))/864e5)+1);
+  $('sp-stats').innerHTML=[['Money in',gbp(inc)],['Money out',gbp(tot)],['Saved',`<span class="${inc-tot>=0?'pos':'neg'}">${gbp(inc-tot)}</span>`],['Per day',gbp(tot/days)]].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:20px">${v}</div></div>`).join('');
+  if(q)list=list.filter(t=>t.desc.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||String(t.amt).includes(q));
+  list.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);$('sp-count').textContent=`${list.length}`;
+  const accName=Object.fromEntries(S.accounts.map(a=>[a.id,a.name]));
+  $('sp-table').innerHTML=list.length?'<tr><th>Date</th><th>Description</th><th>Account</th><th>Category</th><th title="Business expense / income">Business</th><th class="n">Amount</th><th></th></tr>'+list.slice(0,spLimit).map(t=>`<tr data-id="${t.id}"><td class="small">${t.date}</td><td>${esc(t.desc)}</td><td class="small dim">${esc(accName[t.acc]||'')}</td><td><select data-act="cat">${catOptions(t.cat)}</select></td><td><input type="checkbox" data-act="biz" ${isBiz(t)?'checked':''}></td><td class="n ${t.amt<0?'':'pos'}">${gbp(t.amt,2)}</td><td><button class="btn" data-act="del" title="Delete" style="padding:4px 8px">✕</button></td></tr>`).join(''):'<tr><td class="empty">No transactions in this period. Import a bank CSV in Accounts.</td></tr>';
+  $('sp-more').classList.toggle('hide',list.length<=spLimit);
+}
+$('sp-table').addEventListener('change',e=>{const tr=e.target.closest('tr');const t=S.txns.find(x=>x.id===tr?.dataset.id);if(!t)return;
+  if(e.target.dataset.act==='cat'){const c=e.target.value;t.cat=c;delete t.biz;
+    const key=t.desc.toLowerCase().replace(/\d{3,}/g,'').replace(/\s+/g,' ').trim().slice(0,24);
+    const same=S.txns.filter(x=>x!==t&&x.desc.toLowerCase().includes(key));
+    if(key.length>=3&&same.length&&confirm(`Also set ${same.length} other transaction(s) matching "${key}" to ${c}, and remember it for future imports?`)){same.forEach(x=>{x.cat=c;delete x.biz;});S.rules=S.rules.filter(r=>r.m!==key);S.rules.unshift({m:key,c});}
+  }
+  if(e.target.dataset.act==='biz')t.biz=e.target.checked;
+  save();renderAll();});
+$('sp-table').addEventListener('click',e=>{if(e.target.dataset.act!=='del')return;const id=e.target.closest('tr').dataset.id;S.txns=S.txns.filter(t=>t.id!==id);save();renderAll();});
+['sp-period','sp-account'].forEach(id=>$(id).onchange=()=>{spLimit=100;renderSpending();});$('sp-search').oninput=()=>renderSpending();$('sp-more').onclick=()=>{spLimit+=200;renderSpending();};$('sp-add').onclick=txnForm;
+
+function renderAccounts(){
+  $('ac-table').innerHTML=S.accounts.length?'<tr><th>Account</th><th>Type</th><th class="n">Transactions</th><th>Latest</th><th class="n">Balance</th><th></th></tr>'+S.accounts.map(a=>{const tx=S.txns.filter(t=>t.acc===a.id);const last=tx.reduce((m,t)=>t.date>m?t.date:m,'');
+    return`<tr data-id="${a.id}"><td><b>${esc(a.name)}</b></td><td class="dim">${esc(a.type)}</td><td class="n">${tx.length}</td><td class="small dim">${last||'–'}</td><td class="n ${a.bal<0?'neg':''}">${gbp(a.bal,2)}<div class="small dim">${a.balAt?'as of '+a.balAt:''}</div></td><td class="n"><button class="btn" data-act="edit">Edit</button> <button class="btn danger" data-act="del">Delete</button></td></tr>`;}).join('')+`<tr><td colspan="4"><b>Total</b></td><td class="n"><b>${gbp(cashTotal(),2)}</b></td><td></td></tr>`:'<tr><td class="empty">No accounts yet. Add one, or just import a CSV and pick "+ New account".</td></tr>';}
+$('ac-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const a=S.accounts.find(x=>x.id===e.target.closest('tr').dataset.id);
+  if(act==='edit')accountForm(a);
+  if(act==='del'&&confirm(`Delete "${a.name}" and its ${S.txns.filter(t=>t.acc===a.id).length} transactions?`)){S.accounts=S.accounts.filter(x=>x!==a);S.txns=S.txns.filter(t=>t.acc!==a.id);save();renderAll();}};
+$('ac-add').onclick=()=>accountForm();$('ac-import').onclick=openImport;
+
+function renderInvestments(){
+  const t=invTotals();$('in-total').textContent=gbp(t.tot);$('in-total-s').textContent=`${S.holdings.length} holdings`;
+  $('in-stocks').textContent=gbp(t.st);$('in-stocks-s').textContent=t.tot?pct(t.st,t.tot).toFixed(1)+'% of investments':'';
+  $('in-crypto').textContent=gbp(t.cr);$('in-crypto-s').textContent=t.tot?pct(t.cr,t.tot).toFixed(1)+'% of investments':'';
+  const gain=t.tot-t.cost;$('in-gain').innerHTML=`<span class="${gain>=0?'pos':'neg'}">${gbp(gain)}</span>`;$('in-gain-s').textContent=t.cost?`${pct(gain,t.cost).toFixed(1)}% on ${gbp(t.cost)} paid`:'';
+  donut($('in-donut'),S.holdings.map((h,i)=>({l:h.sym+(h.wrap&&h.wrap!=='General'?' ('+h.wrap+')':''),v:holdingValue(h)||0,c:colorFor(i)})).sort((a,b)=>b.v-a.v),gbp(t.tot,0),'total');
+  $('in-updated').textContent=S.pricesAt?'prices '+new Date(S.pricesAt).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
+  $('in-table').innerHTML=S.holdings.length?'<tr><th>Holding</th><th>Account</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th><th class="n">Paid</th><th class="n">Gain</th><th></th></tr>'+S.holdings.map(h=>{const v=holdingValue(h),p=h.manual?h.price:S.prices[h.type+':'+h.sym],g=v!=null&&h.cost?v-h.cost:null;
+    return`<tr data-id="${h.id}"><td><b>${esc(h.sym)}</b> <span class="small dim">${esc(h.name||'')}</span><div><span class="pill">${h.type}</span></div></td><td class="small">${esc(h.wrap||'')}</td><td class="n">${h.qty}</td><td class="n">${p!=null?gbp(p,p<10?4:2):'<span class="warn">no price</span>'}</td><td class="n">${v!=null?gbp(v,2):'–'}</td><td class="n">${h.cost?gbp(h.cost,2):'–'}</td><td class="n ${g>=0?'pos':'neg'}">${g!=null?gbp(g,2)+'<div class="small">'+pct(g,h.cost).toFixed(1)+'%</div>':''}</td><td class="n"><button class="btn" data-act="edit">Edit</button> <button class="btn danger" data-act="del">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No holdings yet.</td></tr>';
+}
+$('h-add').onclick=()=>{const sym=$('h-sym').value.trim().toUpperCase(),qty=+$('h-qty').value;if(!sym||!qty){toast('Enter a symbol and quantity');return;}
+  const type=$('h-type').value;S.holdings.push({id:uid(),type,sym,qty,cost:+$('h-cost').value||0,wrap:$('h-wrap').value,manual:type==='other',price:type==='other'?(+prompt('Price per unit in £?')||0):null});
+  ['h-sym','h-qty','h-cost'].forEach(i=>$(i).value='');save();renderAll();refreshPrices();};
+$('in-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const h=S.holdings.find(x=>x.id===e.target.closest('tr').dataset.id);
+  if(act==='del'&&confirm(`Remove ${h.sym}?`)){S.holdings=S.holdings.filter(x=>x!==h);save();renderAll();}
+  if(act==='edit')form('Edit '+h.sym,`<div class="grid" style="gap:8px"><label class="small">Quantity<br><input type="number" step="any" id="fh-qty" value="${h.qty}" style="width:100%"></label><label class="small">Total paid (£)<br><input type="number" step="any" id="fh-cost" value="${h.cost}" style="width:100%"></label><label class="small"><input type="checkbox" id="fh-man" ${h.manual?'checked':''}> Use my own price</label><label class="small">My price per unit (£)<br><input type="number" step="any" id="fh-price" value="${h.price??''}" style="width:100%"></label></div>`,()=>{h.qty=+$('fh-qty').value||0;h.cost=+$('fh-cost').value||0;h.manual=$('fh-man').checked;h.price=$('fh-price').value===''?null:+$('fh-price').value;});};
+$('in-refresh').onclick=()=>refreshPrices(true);
+async function refreshPrices(loud){
+  try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR');const j=await r.json();if(j.rates?.GBP)S.fx.USD=j.rates.GBP;if(j.rates?.GBP&&j.rates?.EUR)S.fx.EUR=j.rates.GBP/j.rates.EUR;}catch{}
+  const crypto=[...new Set(S.holdings.filter(h=>h.type==='crypto'&&!h.manual).map(h=>h.sym))];
+  const stocks=[...new Set(S.holdings.filter(h=>h.type==='stock'&&!h.manual).map(h=>h.sym))];const errs=[];
+  if(crypto.length){try{const ids=crypto.map(s=>CRYPTO_IDS[s]||s.toLowerCase());const r=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=gbp`);const j=await r.json();crypto.forEach((s,i)=>{const p=j[ids[i]]?.gbp;if(p)S.prices['crypto:'+s]=p;else errs.push(s);});}catch{errs.push('crypto prices');}}
+  if(stocks.length){try{const r=await fetch(`${S.settings.worker}/quote?symbols=${encodeURIComponent(stocks.join(','))}`);const j=await r.json();if(!r.ok)throw new Error(j.error);
+    for(const s of stocks){const q=j.quotes?.[s];if(!q||q.error){errs.push(s);continue;}let p=q.price;if(q.currency==='GBp'||q.currency==='GBX')p/=100;else if(q.currency==='USD')p*=S.fx.USD||0.79;else if(q.currency==='EUR')p*=S.fx.EUR||0.85;S.prices['stock:'+s]=p;const h=S.holdings.find(x=>x.sym===s&&!x.name);if(h)h.name=q.name;}}
+    catch(e){errs.push('stocks (Worker not updated yet?)');}}
+  S.pricesAt=Date.now();save();renderAll();if(loud||errs.length)toast(errs.length?'No price for: '+errs.join(', '):'Prices updated');
+}
+
+function renderTax(){
+  const ys=$('tx-year');if(!ys.options.length){const cur=taxYearOf(todayISO());const years=new Set([cur,cur-1,...S.txns.map(t=>taxYearOf(t.date))]);ys.innerHTML=[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${tyLabel(y)}${y===cur?' (this year)':''}</option>`).join('');}
+  const y=+ys.value,inp=S.taxInputs[y]||{};
+  ['emp','paye','extra','home'].forEach(k=>$('tx-'+k).value=inp[k]??'');$('tx-homeband').value=inp.homeband||'10';
+  const c=taxCalc(y);const L=(a,b,cls='')=>`<div class="taxline ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  $('tx-calc').innerHTML=
+    L('Business income (DevEx etc.)',gbp(c.bizIncome,2))+
+    L('Business expenses (ticked)',gbp(c.expenses,2))+
+    (c.home?L('Working from home (flat rate)',gbp(c.home,2)):'')+
+    L(c.useAllowance?'Using the £1,000 trading allowance (beats your expenses)':'Using your actual expenses (beats £1,000 allowance)','-'+gbp(c.deduction,2))+
+    L('<b>Taxable profit</b>','<b>'+gbp(c.profit,2)+'</b>')+
+    (c.emp?L('Plus job wages',gbp(c.emp,2)):'')+
+    L('Personal allowance (tax-free)',gbp(c.pa,0))+
+    L(`Income tax: 20% on ${gbp(c.b1,0)}${c.b2?`, 40% on ${gbp(c.b2,0)}`:''}${c.b3?`, 45% on ${gbp(c.b3,0)}`:''}`,gbp(c.incomeTax,2))+
+    (c.paye?L('Minus tax already paid through your job','-'+gbp(c.paye,2)):'')+
+    L('Class 4 National Insurance (6% / 2%)',gbp(c.c4,2))+
+    L('Estimated bill',gbp(c.owed,2),'total')+
+    `<p class="note" style="margin-top:8px">${c.mustRegister?'<b class="warn">Your business income is over £1,000, so you need to register for Self Assessment and file a return.</b>':'Business income is under £1,000: covered by the trading allowance, so no return is needed for it (if this is your only untaxed income).'} ${c.owed>1000?'Because the bill is over £1,000, HMRC will usually also ask for <b>payments on account</b> (half of next year\'s bill in advance, on 31 Jan and 31 Jul).':''} ${c.bizIncome>0?`Set aside about <b>${pct(c.owed,c.bizIncome).toFixed(0)}%</b> of what you earn.`:''}</p>`;
+  $('tx-dates').innerHTML=`Tax year ${tyLabel(y)}: ${new Date(c.from).toLocaleDateString('en-GB',{dateStyle:'medium'})} – ${new Date(c.to).toLocaleDateString('en-GB',{dateStyle:'medium'})}<br>Register for Self Assessment by <b>5 Oct ${y+1}</b> (first year only)<br>File online and pay by <b>31 Jan ${y+2}</b><br>Second payment on account: <b>31 Jul ${y+2}</b><br>Making Tax Digital (quarterly updates) starts for you once business income is over £50k (from Apr 2026), £30k (from Apr 2027) or £20k (from Apr 2028).`;
+  $('tx-exp-count').textContent=`${c.expTx.length} items · ${gbp(c.expenses,2)} claimable`;
+  const byCat={};c.expTx.forEach(t=>{byCat[t.cat]=(byCat[t.cat]||0)+Math.abs(t.amt)*bizShare(t);});
+  $('tx-exp').innerHTML=c.expTx.length?'<tr><th>Category</th><th class="n">Claimable</th></tr>'+Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}${CAT[k]?.use?` <span class="pill">${CAT[k].use*100}% business use</span>`:''}</td><td class="n">${gbp(v,2)}</td></tr>`).join(''):'<tr><td class="empty">Nothing ticked as business yet. In Spending, tick "Business" on things you bought for your games.</td></tr>';
+  $('tx-guide').innerHTML=`<table><tr><th>Usually allowable</th><th>Not allowable</th></tr><tr><td style="vertical-align:top;line-height:1.7">
+  ✅ Software &amp; AI subscriptions (ChatGPT, Claude, Meshy, Adobe, Blender add-ons)<br>✅ PC, monitors, drawing tablets, headset (100% if only for work; split if personal too)<br>✅ Robux bought with real money for ads, sponsors or uploads<br>✅ Paying builders, scripters, modellers, artists (Fiverr, DevForum, Discord)<br>✅ Game assets, plugins, sound packs, fonts<br>✅ Business share of phone &amp; internet<br>✅ Working from home flat rate (£10–£26 a month)<br>✅ Courses that improve your existing dev skills<br>✅ Website, domain, Cloudflare, hosting<br>✅ Bank fees on your business account</td>
+  <td style="vertical-align:top;line-height:1.7">❌ Food, clothes, personal games<br>❌ Robux spent on your own avatar or other games<br>❌ The personal share of anything used for both<br>❌ Fines and penalties<br>❌ Your income tax itself<br>❌ Things bought for fun that you didn't use for your games</td></tr></table>
+  <p style="margin-top:8px">How Roblox money is taxed: Robux aren't taxed until you cash them out. DevEx is <b>trading income in pounds on the day it lands in your bank</b>. Keep the Tipalti payout emails. If your total spending is under £1,000, the £1,000 trading allowance is usually better (it's picked automatically above). Crypto and shares you sell outside an ISA: gains over <b>£3,000</b> a year are taxed at 18%/24% (Capital Gains Tax).</p>`;
+}
+['tx-emp','tx-paye','tx-extra','tx-home','tx-homeband'].forEach(id=>$(id).onchange=()=>{const y=+$('tx-year').value;S.taxInputs[y]=S.taxInputs[y]||{};S.taxInputs[y][id.slice(3)]=$(id).value;save();renderTax();});
+$('tx-year').onchange=renderTax;
+
+/* ---- Roblox ---- */
+function robloxTotals(){const g=S.roblox.games.filter(x=>x.track&&x.stats);if(!g.length)return null;const tot={n:g.length,playing:0,visits:0,fav:0,up:0,down:0,visitDelta:null,deltaLabel:''};
+  g.forEach(x=>{tot.playing+=x.stats.playing||0;tot.visits+=x.stats.visits||0;tot.fav+=x.stats.fav||0;tot.up+=x.stats.up||0;tot.down+=x.stats.down||0;});
+  const days=Object.keys(S.roblox.snaps).sort();if(days.length>1){const now=days.at(-1),target=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const base=[...days].reverse().find(d=>d<=target)||days[0];
+    if(base!==now){const sum=d=>Object.entries(S.roblox.snaps[d]).filter(([id])=>g.some(x=>String(x.id)===id)).reduce((a,[,s])=>a+(s.visits||0),0);tot.visitDelta=sum(now)-sum(base);tot.deltaLabel='since '+base;}}
+  return tot;}
+function gameDelta(id){const days=Object.keys(S.roblox.snaps).sort();if(days.length<2)return null;const target=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const base=[...days].reverse().find(d=>d<=target&&S.roblox.snaps[d][id])||days.find(d=>S.roblox.snaps[d][id]);const now=days.at(-1);if(!base||base===now||!S.roblox.snaps[now][id])return null;return S.roblox.snaps[now][id].visits-S.roblox.snaps[base][id].visits;}
+function renderRoblox(){
+  const t=robloxTotals();$('rb-playing').textContent=t?num(t.playing):'–';$('rb-playing-s').textContent=t?`across ${t.n} games`:'';
+  $('rb-visits').textContent=t?short(t.visits):'–';$('rb-visits-s').textContent=t&&t.visitDelta!=null?`+${short(t.visitDelta)} ${t.deltaLabel}`:'';
+  $('rb-fav').textContent=t?short(t.fav):'–';$('rb-like').textContent=t&&t.up+t.down?pct(t.up,t.up+t.down).toFixed(1)+'%':'–';$('rb-like-s').textContent=t?`${short(t.up)} 👍 · ${short(t.down)} 👎`:'';
+  $('rb-updated').textContent=S.roblox.updated?'updated '+new Date(S.roblox.updated).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
+  const games=[...S.roblox.games].sort((a,b)=>(b.track-a.track)||((b.stats?.playing||0)-(a.stats?.playing||0))||((b.stats?.visits||0)-(a.stats?.visits||0)));
+  $('rb-table').innerHTML=games.length?'<tr><th>Track</th><th>Game</th><th class="n">Playing</th><th class="n">Visits</th><th class="n">7-day visits</th><th class="n">Favourites</th><th class="n">Likes</th><th class="n">Updated</th><th></th></tr>'+games.map(g=>{const s=g.stats||{},d=gameDelta(String(g.id));
+    return`<tr data-id="${g.id}" style="${g.track?'':'opacity:.55'}"><td><input type="checkbox" data-act="track" ${g.track?'checked':''}></td><td><div class="gname">${g.icon?`<img class="gameicon" src="${esc(g.icon)}" alt="">`:'<div class="gameicon"></div>'}<div><a href="https://www.roblox.com/games/${esc(s.rootPlace||'')}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(g.name||'Universe '+g.id)}</b></a><div class="small dim">${esc(s.creator||'')} · ${g.id}</div></div></div></td><td class="n"><b>${s.playing!=null?num(s.playing):'–'}</b></td><td class="n">${s.visits!=null?num(s.visits):'–'}</td><td class="n">${d!=null?'+'+num(d):'–'}</td><td class="n">${s.fav!=null?num(s.fav):'–'}</td><td class="n">${s.up+s.down?pct(s.up,s.up+s.down).toFixed(1)+'%':'–'}</td><td class="n small dim">${s.updated?new Date(s.updated).toLocaleDateString('en-GB'):'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px" title="Remove">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No games. Press "Find my games".</td></tr>';
+  const days=Object.keys(S.roblox.snaps).sort();const tracked=new Set(S.roblox.games.filter(g=>g.track).map(g=>String(g.id)));
+  line($('rb-trend'),days.map(d=>({d,v:Object.entries(S.roblox.snaps[d]).filter(([id])=>tracked.has(id)).reduce((a,[,s])=>a+(s.visits||0),0)})),short);
+  $('rb-robux').value=S.roblox.robux||'';$('rb-rate').value=S.roblox.rate;$('rb-count').checked=!!S.roblox.countRobux;$('rb-user').value=S.roblox.userId;$('rb-groups').value=S.roblox.groups;
+  $('rb-robux-val').innerHTML=S.roblox.robux?`${num(S.roblox.robux)} Robux ≈ <b>$${(S.roblox.robux*S.roblox.rate).toFixed(2)}</b> ≈ <b>${gbp(robuxValue(),2)}</b> through DevEx (you need at least 30,000 Robux to cash out).`:'';
+  const dx=[...S.devex].sort((a,b)=>a.date<b.date?1:-1);
+  $('dx-table').innerHTML=dx.length?'<tr><th>Date</th><th class="n">Robux</th><th class="n">£ received</th><th class="n">£ per 1k R$</th><th></th></tr>'+dx.map(d=>`<tr data-id="${d.id}"><td>${d.date}</td><td class="n">${num(d.robux)}</td><td class="n">${gbp(d.gbp,2)}</td><td class="n">${d.robux?gbp(d.gbp/d.robux*1000,2):'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px">✕</button></td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${num(dx.reduce((a,d)=>a+d.robux,0))}</b></td><td class="n"><b>${gbp(dx.reduce((a,d)=>a+d.gbp,0),2)}</b></td><td colspan="2"></td></tr>`:'<tr><td class="empty small">No cash-outs logged yet.</td></tr>';
+}
+$('rb-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const id=+e.target.closest('tr').dataset.id;const g=S.roblox.games.find(x=>x.id===id);
+  if(act==='track'){g.track=e.target.checked;}if(act==='del'){if(!confirm(`Remove ${g.name||id} from the list?`))return;S.roblox.games=S.roblox.games.filter(x=>x!==g);}save();renderAll();};
+['rb-robux','rb-rate'].forEach(id=>$(id).onchange=()=>{S.roblox[id==='rb-robux'?'robux':'rate']=+$(id).value||0;save();renderAll();});
+$('rb-count').onchange=()=>{S.roblox.countRobux=$('rb-count').checked;save();};
+$('rb-user').onchange=()=>{S.roblox.userId=$('rb-user').value.trim();save();};$('rb-groups').onchange=()=>{S.roblox.groups=$('rb-groups').value.replace(/[^\d,]/g,'');save();};
+$('dx-add').onclick=()=>{const robux=+$('dx-robux').value,g=+$('dx-gbp').value;if(!robux&&!g){toast('Enter Robux and £');return;}S.devex.push({id:uid(),date:$('dx-date').value||todayISO(),robux,gbp:g});['dx-robux','dx-gbp'].forEach(i=>$(i).value='');save();renderAll();};
+$('dx-table').onclick=e=>{if(e.target.dataset.act!=='del')return;const id=e.target.closest('tr').dataset.id;S.devex=S.devex.filter(d=>d.id!==id);save();renderAll();};
+async function wget(path){let r;try{r=await fetch(S.settings.worker.replace(/\/$/,'')+path);}catch{throw new Error('Can\'t reach the Money routes on your Cloudflare Worker yet. It needs redeploying with the new code (see the setup note).');}let j=null;try{j=await r.json();}catch{}if(!r.ok)throw new Error(r.status===404?'Your Cloudflare Worker hasn\'t got the Money routes yet (it needs redeploying).':(j?.error||('HTTP '+r.status)));return j;}
+async function refreshRoblox(loud){
+  const ids=S.roblox.games.map(g=>g.id);if(!ids.length)return;$('rb-msg').textContent='Loading…';
+  try{const chunks=[];for(let i=0;i<ids.length;i+=50)chunks.push(ids.slice(i,i+50).join(','));
+    for(const c of chunks){const[g,v,ic]=await Promise.all([wget('/roblox/games?ids='+c),wget('/roblox/votes?ids='+c),wget('/roblox/icons?ids='+c).catch(()=>({data:[]}))]);
+      const votes=Object.fromEntries((v.data||[]).map(x=>[x.id,x]));const icons=Object.fromEntries((ic.data||[]).map(x=>[x.targetId,x.imageUrl]));
+      for(const d of g.data||[]){const game=S.roblox.games.find(x=>x.id===d.id);if(!game)continue;game.name=d.name;if(icons[d.id])game.icon=icons[d.id];
+        game.stats={playing:d.playing,visits:d.visits,fav:d.favoritedCount,up:votes[d.id]?.upVotes||0,down:votes[d.id]?.downVotes||0,creator:d.creator?.name,rootPlace:d.rootPlaceId,updated:Date.now()};}}
+    const day=todayISO();S.roblox.snaps[day]=Object.fromEntries(S.roblox.games.filter(g=>g.stats).map(g=>[String(g.id),{visits:g.stats.visits,playing:g.stats.playing,fav:g.stats.fav}]));
+    S.roblox.updated=Date.now();$('rb-msg').textContent='';save();renderAll();if(loud)toast('Roblox stats updated');
+  }catch(e){$('rb-msg').innerHTML=`<span class="warn">${esc(e.message)}</span>`;if(loud)toast(e.message);}
+}
+$('rb-refresh').onclick=()=>refreshRoblox(true);
+$('rb-find').onclick=async()=>{$('rb-msg').textContent='Searching your user and groups…';let found=0;
+  try{const sources=[];if(S.roblox.userId)sources.push('/roblox/user-games?id='+S.roblox.userId);S.roblox.groups.split(',').filter(Boolean).forEach(g=>sources.push('/roblox/group-games?id='+g));
+    const res=await Promise.all(sources.map(p=>wget(p).catch(()=>null)));
+    for(const r of res)for(const d of r?.data||[]){if(!S.roblox.games.some(g=>g.id===d.id)){S.roblox.games.push({id:d.id,name:d.name,track:true});found++;}}
+    save();$('rb-msg').textContent=found?`Added ${found} game(s).`:'No new games found.';await refreshRoblox();}catch(e){$('rb-msg').innerHTML=`<span class="warn">${esc(e.message)}</span>`;}};
+
+/* ---- settings ---- */
+function renderSettings(){$('st-worker').value=S.settings.worker;
+  $('st-rules').innerHTML=S.rules.length?'<tr><th>If description contains</th><th>Category</th><th></th></tr>'+S.rules.map((r,i)=>`<tr><td>${esc(r.m)}</td><td>${esc(r.c)}</td><td><button class="btn" data-i="${i}" style="padding:4px 8px">✕</button></td></tr>`).join(''):'<tr><td class="empty small">No custom rules yet.</td></tr>';}
+$('st-rules').onclick=e=>{if(e.target.dataset.i==null)return;S.rules.splice(+e.target.dataset.i,1);save();renderSettings();};
+$('st-worker').onchange=()=>{S.settings.worker=$('st-worker').value.trim().replace(/\/$/,'')||DEFAULT_WORKER;save();};
+$('st-worker-test').onclick=async()=>{$('st-worker-msg').textContent='Testing…';try{await wget('/roblox/votes?ids='+START_GAMES[0]);$('st-worker-msg').innerHTML='<span class="pos">Worker is working.</span>';}catch(e){$('st-worker-msg').innerHTML=`<span class="warn">${esc(e.message)}</span>`;}};
+$('st-export').onclick=async()=>{const blob=new Blob([await sealState(KEY,SALT)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`money-hq-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href);toast('Encrypted backup downloaded');};
+$('st-import').onclick=()=>$('restore-file').click();$('vault-restore').onclick=e=>{e.preventDefault();$('restore-file').click();};
+$('restore-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();const pass=prompt('Passphrase for this backup:');if(!pass)return;
+  try{const o=await openSealed(text,pass);if(S&&!confirm('Replace everything in this browser with the backup?'))return;S=migrate(o.state);KEY=o.key;SALT=o.salt;localStorage.setItem(VAULT_KEY,text);enterApp();toast('Backup restored');}catch{toast('Wrong passphrase or not a Money HQ backup');}e.target.value='';};
+$('st-pass').onclick=async()=>{const a=$('st-new1').value,b=$('st-new2').value;if(a.length<8){toast('Use at least 8 characters');return;}if(a!==b){toast("They don't match");return;}SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(a,SALT);save();$('st-new1').value=$('st-new2').value='';toast('Passphrase changed. Download a fresh backup.');};
+$('st-wipe').onclick=()=>{if(prompt('Type DELETE to wipe all Money HQ data in this browser')!=='DELETE')return;localStorage.removeItem(VAULT_KEY);location.reload();};
+
+/* =================== vault flow =================== */
+const isNew=!readVault();
+if(isNew){$('vault-msg').innerHTML='Create a passphrase to protect your money data. It\'s stored <b>only in this browser</b>, encrypted, never in GitHub. Make it long, and don\'t lose it: it can\'t be reset.';$('vault-pass2').classList.remove('hide');$('vault-go').textContent='Create';$('vault-pass').autocomplete='new-password';}
+$('vault-pass').onkeydown=$('vault-pass2').onkeydown=e=>{if(e.key==='Enter')$('vault-go').click();};
+setTimeout(()=>$('vault-pass').focus(),50);
+$('vault-go').onclick=async()=>{const p=$('vault-pass').value;$('vault-err').textContent='';
+  if(isNew&&!readVault()){if(p.length<8){$('vault-err').textContent='Use at least 8 characters.';return;}if(p!==$('vault-pass2').value){$('vault-err').textContent="Passphrases don't match.";return;}
+    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(p,SALT);S=freshState();localStorage.setItem(VAULT_KEY,await sealState(KEY,SALT));enterApp();return;}
+  $('vault-go').disabled=true;$('vault-go').textContent='Unlocking…';
+  try{const o=await openSealed(readVault(),p);S=migrate(o.state);KEY=o.key;SALT=o.salt;enterApp();}catch{$('vault-err').textContent='Wrong passphrase.';}
+  $('vault-go').disabled=false;$('vault-go').textContent='Unlock';};
+let idle;function bumpIdle(){clearTimeout(idle);idle=setTimeout(lock,20*60*1000);}
+function lock(){S=null;KEY=null;location.reload();}
+$('lock-btn').onclick=lock;
+function enterApp(){$('vault').style.display='none';$('app').style.display='block';$('vault-pass').value='';
+  let t='overview';try{t=localStorage.getItem('jt_money_tab')||t;}catch{}showTab(TABS.some(x=>x[0]===t)?t:'overview');
+  ['click','keydown'].forEach(ev=>document.addEventListener(ev,bumpIdle));bumpIdle();
+  if(Date.now()-(S.roblox.updated||0)>30*60*1000)refreshRoblox();
+  if(S.holdings.length&&Date.now()-(S.pricesAt||0)>30*60*1000)refreshPrices();}
+</script>
+</body>
+</html>
