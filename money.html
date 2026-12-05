@@ -153,6 +153,11 @@ td select{max-width:170px}
       </div>
     </div>
     <div class="card"><h2>Holdings <span class="row"><span class="small dim" id="in-updated"></span><button class="btn" id="in-refresh">↻ Refresh prices</button></span></h2><div class="scroll"><table id="in-table"></table></div></div>
+    <div class="card"><h2>Found in your bank transactions <button class="btn pri" id="sc-run">🔎 Find investments</button></h2>
+      <p class="note" id="sc-msg">Looks through your bank transactions for crypto buys/sells (e.g. "Exchanged to BTC") and money sent to a trading account, then works out roughly what you hold using the price on each day.</p>
+      <div class="scroll"><table id="sc-table"></table></div>
+      <p class="note" id="sc-foot" style="margin-top:8px"></p>
+    </div>
     <p class="note">Values are for tracking only, not investment advice. Selling crypto or shares outside an ISA can create Capital Gains Tax (the Tax tab shows the yearly allowance).</p>
   </section>
 
@@ -268,6 +273,7 @@ const CATS=[
 ];
 const CAT=Object.fromEntries(CATS.map(c=>[c.n,c]));
 const DEFAULT_RULES=[
+  ['trading account|investment account|revolut trading|revolut securities|trading ?212|freetrade|vanguard|hargreaves|etoro|robinhood','Transfers & savings'],
   ['exchanged to|exchanged from|to pocket|from pocket|to vault|from vault|savings vault|top-up by|top up by','Transfers & savings'],
   ['tesco|sainsbury|asda|aldi|lidl|morrisons|waitrose|co-op|coop|iceland|m&s food|ocado','Groceries'],
   ['mcdonald|kfc|greggs|deliveroo|just eat|uber \\*?eats|nando|costa|starbucks|pret|subway|domino|pizza|burger','Eating out & takeaway'],
@@ -576,6 +582,7 @@ async function syncBanks(loud){
 }
 
 function renderInvestments(){
+  renderScan();
   const t=invTotals();$('in-total').textContent=gbp(t.tot);$('in-total-s').textContent=`${S.holdings.length} holdings`;
   $('in-stocks').textContent=gbp(t.st);$('in-stocks-s').textContent=t.tot?pct(t.st,t.tot).toFixed(1)+'% of investments':'';
   $('in-crypto').textContent=gbp(t.cr);$('in-crypto-s').textContent=t.tot?pct(t.cr,t.tot).toFixed(1)+'% of investments':'';
@@ -592,6 +599,55 @@ $('in-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const h=
   if(act==='del'&&confirm(`Remove ${h.sym}?`)){S.holdings=S.holdings.filter(x=>x!==h);save();renderAll();}
   if(act==='edit')form('Edit '+h.sym,`<div class="grid" style="gap:8px"><label class="small">Quantity<br><input type="number" step="any" id="fh-qty" value="${h.qty}" style="width:100%"></label><label class="small">Total paid (£)<br><input type="number" step="any" id="fh-cost" value="${h.cost}" style="width:100%"></label><label class="small"><input type="checkbox" id="fh-man" ${h.manual?'checked':''}> Use my own price</label><label class="small">My price per unit (£)<br><input type="number" step="any" id="fh-price" value="${h.price??''}" style="width:100%"></label></div>`,()=>{h.qty=+$('fh-qty').value||0;h.cost=+$('fh-cost').value||0;h.manual=$('fh-man').checked;h.price=$('fh-price').value===''?null:+$('fh-price').value;});};
 $('in-refresh').onclick=()=>refreshPrices(true);
+
+/* ---- find investments hidden in bank transactions ---- */
+const COIN_NAMES={BITCOIN:'BTC',ETHEREUM:'ETH',ETHER:'ETH',SOLANA:'SOL',DOGECOIN:'DOGE',CARDANO:'ADA',RIPPLE:'XRP',LITECOIN:'LTC',POLKADOT:'DOT',SHIBA:'SHIB',PEPE:'PEPE'};
+const STOCK_WORDS=/trading account|investment account|invest account|\bstocks?\b|\bshares?\b|\bbroker|trading ?212|freetrade|vanguard|hargreaves|robinhood|etoro|\bisa\b.*(stocks|shares|invest)|revolut (trading|securities|invest)/i;
+let SCAN=null;
+function coinIn(text,dir){const T=text.toUpperCase();
+  const re=dir==='buy'?/(?:EXCHANGED TO|EXCHANGE TO|CONVERTED TO|\bTO|BUY|BOUGHT|PURCHASE(?: OF)?)\s+([A-Z]{2,8})\b/:/(?:EXCHANGED FROM|EXCHANGE FROM|CONVERTED FROM|\bFROM|SELL|SOLD|SALE(?: OF)?)\s+([A-Z]{2,8})\b/;
+  const m=T.match(re);if(m){const s=COIN_NAMES[m[1]]||m[1];if(CRYPTO_IDS[s])return s;}
+  for(const[name,s]of Object.entries(COIN_NAMES))if(T.includes(name))return s;
+  const bare=T.match(/\b(BTC|ETH|SOL|XRP|DOGE|ADA|LTC|DOT|SHIB|PEPE|AVAX)\b/);return bare?bare[1]:null;}
+function scanTxns(){const g={};
+  for(const t of S.txns){let key=null,sym=null,kind=null;
+    const c=t.amt<0?coinIn(t.desc,'buy'):coinIn(t.desc,'sell');
+    if(c){key='crypto:'+c;sym=c;kind='crypto';}else if(STOCK_WORDS.test(t.desc)){key='stocks';kind='stock';}
+    if(!key)continue;(g[key]=g[key]||{key,sym,kind,txns:[]}).txns.push(t);}
+  return Object.values(g).map(x=>{x.txns.sort((a,b)=>a.date<b.date?-1:1);x.inGBP=x.txns.filter(t=>t.amt<0).reduce((a,t)=>a-t.amt,0);x.outGBP=x.txns.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0);return x;});}
+async function priceHistory(symbol,from,to){const j=await wget(`/history?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}`);return j;}
+function closeOn(days,date){let best=null;for(const[d,c]of days){if(d<=date)best=c;else break;}return best??(days[0]&&days[0][1]);}
+async function estimateQty(x,symbol){ // symbol for Yahoo, e.g. BTC-GBP or AAPL
+  const from=x.txns[0].date,to=x.txns.at(-1).date;const h=await priceHistory(symbol,from,todayISO());
+  const fx=h.currency==='GBp'||h.currency==='GBX'?0.01:h.currency==='USD'?(S.fx.USD||0.79):h.currency==='EUR'?(S.fx.EUR||0.85):1;
+  let qty=0;for(const t of x.txns){const p=closeOn(h.days,t.date);if(!p)continue;qty+=(-t.amt)/(p*fx);}
+  const now=h.days.length?h.days.at(-1)[1]*fx:null;return{qty:Math.max(0,qty),now,name:h.name};}
+async function runScan(){
+  const msg=$('sc-msg');msg.textContent='Looking through your transactions…';$('sc-run').disabled=true;
+  try{SCAN=scanTxns();
+    // money moved into crypto or a trading account isn't spending: file it as a transfer
+    let moved=0;for(const x of SCAN)for(const t of x.txns)if(kindOf(t)!=='move'){t.cat='Transfers & savings';delete t.biz;moved++;}if(moved)save();
+    if(!SCAN.length){msg.textContent='No crypto or trading-account transactions found. If Revolut names them differently, send me a screenshot of one and I\'ll teach the scanner.';$('sc-table').innerHTML='';return;}
+    for(const x of SCAN)if(x.kind==='crypto'){try{Object.assign(x,await estimateQty(x,x.sym+'-GBP'));}catch(e){x.err=e.message;}}
+    msg.textContent=`Found ${SCAN.reduce((a,x)=>a+x.txns.length,0)} investment transactions. Amounts are estimates (Revolut's fees and exact prices make them a little off). For exact amounts, check the Revolut app and use Edit on the holding.`;
+    renderScan();
+  }catch(e){msg.innerHTML=`<span class="warn">${esc(e.message)}</span>`;}finally{$('sc-run').disabled=false;}}
+function renderScan(){if(!SCAN)return;
+  $('sc-table').innerHTML='<tr><th>What</th><th class="n">Buys / sells</th><th class="n">Put in</th><th class="n">Taken out</th><th class="n">Roughly holding</th><th class="n">Worth now</th><th></th></tr>'+SCAN.map((x,i)=>{
+    const have=S.holdings.find(h=>h.fromScan===x.key);
+    if(x.kind==='crypto')return`<tr data-i="${i}"><td><b>${x.sym}</b> <span class="pill">crypto</span>${x.err?`<div class="small warn">${esc(x.err)}</div>`:''}</td><td class="n">${x.txns.filter(t=>t.amt<0).length} / ${x.txns.filter(t=>t.amt>0).length}</td><td class="n">${gbp(x.inGBP,2)}</td><td class="n">${gbp(x.outGBP,2)}</td><td class="n">${x.qty!=null?x.qty.toPrecision(5)+' '+x.sym:'–'}</td><td class="n">${x.qty!=null&&x.now?gbp(x.qty*x.now,2):'–'}</td><td class="n"><button class="btn${have?'':' pri'}" data-act="add" ${x.qty==null?'disabled':''}>${have?'Update holding':'Add to holdings'}</button></td></tr>`;
+    return`<tr data-i="${i}"><td><b>Trading account</b> <span class="pill">stocks</span><div class="small dim">Revolut doesn't say which stock</div></td><td class="n">${x.txns.filter(t=>t.amt<0).length} / ${x.txns.filter(t=>t.amt>0).length}</td><td class="n">${gbp(x.inGBP,2)}</td><td class="n">${gbp(x.outGBP,2)}</td><td colspan="3"><div class="row" style="justify-content:flex-end"><input type="text" data-f="ticker" placeholder="Stock, e.g. AAPL" style="width:120px"><span class="small dim">or</span><input type="number" data-f="value" placeholder="Worth now £" step="any" style="width:110px"><button class="btn${have?'':' pri'}" data-act="add-stock">${have?'Update':'Add'}</button></div></td></tr>`;}).join('');
+  $('sc-foot').innerHTML=SCAN.some(x=>x.kind==='stock')?'For stocks: type the stock if it was one (e.g. <b>AAPL</b>, <b>TSLA</b>, <b>VUSA.L</b>) and it will be estimated like crypto. If it was several, type what it\'s <b>worth now</b> from the Revolut app instead.':'';}
+$('sc-run').onclick=runScan;
+$('sc-table').onclick=async e=>{const act=e.target.dataset.act;if(!act)return;const tr=e.target.closest('tr'),x=SCAN[+tr.dataset.i];
+  const upsert=h=>{const old=S.holdings.find(o=>o.fromScan===x.key);if(old){if(!confirm(`Update your ${old.sym} holding with the new estimate?`))return false;Object.assign(old,h);}else S.holdings.push({id:uid(),...h});return true;};
+  const cost=Math.max(0,x.inGBP-x.outGBP);
+  if(act==='add'){if(upsert({type:'crypto',sym:x.sym,qty:+x.qty.toPrecision(6),cost:Math.round(cost*100)/100,wrap:'Revolut',manual:false,price:null,fromScan:x.key,name:'from bank transactions'})===false)return;}
+  if(act==='add-stock'){const tk=tr.querySelector('[data-f=ticker]').value.trim().toUpperCase(),val=+tr.querySelector('[data-f=value]').value;
+    if(tk){e.target.disabled=true;try{const est=await estimateQty(x,tk);if(upsert({type:'stock',sym:tk,qty:+est.qty.toPrecision(6),cost:Math.round(cost*100)/100,wrap:'Revolut',manual:false,price:null,fromScan:x.key,name:est.name})===false)return;}catch(err){toast(err.message);return;}finally{e.target.disabled=false;}}
+    else if(val>0){if(upsert({type:'other',sym:'REVOLUT STOCKS',qty:1,cost:Math.round(cost*100)/100,wrap:'Revolut',manual:true,price:val,fromScan:x.key,name:'several stocks'})===false)return;}
+    else{toast('Type the stock, or what it\'s worth now');return;}}
+  save();renderAll();refreshPrices();toast('Added to your holdings');};
 async function refreshPrices(loud){
   try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR');const j=await r.json();if(j.rates?.GBP)S.fx.USD=j.rates.GBP;if(j.rates?.GBP&&j.rates?.EUR)S.fx.EUR=j.rates.GBP/j.rates.EUR;}catch{}
   const crypto=[...new Set(S.holdings.filter(h=>h.type==='crypto'&&!h.manual).map(h=>h.sym))];

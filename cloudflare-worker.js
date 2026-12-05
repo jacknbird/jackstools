@@ -259,6 +259,20 @@ async function handleMoneyGet(url,origin,env){
     }));
     return json({quotes:out},200,origin,env);
   }
+  if(p==='/history'){
+    // Daily closing prices for one symbol between two dates, e.g. BTC-GBP or AAPL. Used to estimate
+    // how much of a coin/stock a bank payment bought on its date.
+    const s=(q.get('symbol')||'').toUpperCase(),from=q.get('from')||'',to=q.get('to')||'';
+    if(!/^[A-Z0-9.\-^=]{1,20}$/.test(s)||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return json({error:'Need symbol, from and to (YYYY-MM-DD).'},400,origin,env);
+    const p1=Math.floor(Date.parse(from)/1000)-3*86400,p2=Math.floor(Date.parse(to)/1000)+2*86400;
+    try{
+      const r=await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?period1=${p1}&period2=${p2}&interval=1d`,{headers:{'User-Agent':'Mozilla/5.0 (jacktools)'},cf:{cacheTtl:3600,cacheEverything:true}});
+      const res=(await r.json())?.chart?.result?.[0];if(!res)return json({error:'No history for '+s},404,origin,env);
+      const closes=res.indicators?.quote?.[0]?.close||[];
+      const days=(res.timestamp||[]).map((t,i)=>[new Date(t*1000).toISOString().slice(0,10),closes[i]]).filter(d=>Number.isFinite(d[1]));
+      return json({symbol:s,currency:res.meta?.currency,name:res.meta?.shortName||s,days},200,origin,env);
+    }catch{return json({error:'History lookup failed'},502,origin,env);}
+  }
   return json({error:'Not found.'},404,origin,env);
 }
 
@@ -306,7 +320,7 @@ export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';const path=new URL(request.url).pathname;
     if(request.method==='OPTIONS'){
-      const isMoney=path.startsWith('/roblox/')||path==='/quote'||path.startsWith('/bank/');
+      const isMoney=path.startsWith('/roblox/')||path==='/quote'||path==='/history'||path.startsWith('/bank/');
       const ok=allowedOrigins(env).includes(origin)||(isMoney&&LOCAL_PREVIEW_ORIGINS.includes(origin));
       if(!ok)return json({error:'Origin not allowed.'},403,origin,env);
       return new Response(null,{status:204,headers:corsHeaders(origin,env)});
@@ -316,7 +330,7 @@ export default {
       if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
       return handleBankSync(request,new URL(request.url),origin,env);
     }
-    if(request.method==='GET'&&(path.startsWith('/roblox/')||path==='/quote')){
+    if(request.method==='GET'&&(path.startsWith('/roblox/')||path==='/quote'||path==='/history')){
       const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
       if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
       return handleMoneyGet(new URL(request.url),origin,env);
