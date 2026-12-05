@@ -14,7 +14,7 @@ function corsHeaders(origin,env){
   const allowed=allowedOrigins(env);
   const headers={
     'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers':'Content-Type',
+    'Access-Control-Allow-Headers':'Content-Type, X-Money-Token',
     'Access-Control-Max-Age':'86400',
     'Vary':'Origin'
   };
@@ -262,12 +262,59 @@ async function handleMoneyGet(url,origin,env){
   return json({error:'Not found.'},404,origin,env);
 }
 
+// ---- Money tool: private bank sync through BankSync (read-only Open Banking) ----
+// Secrets live in Cloudflare only: BANKSYNC_KEY (BankSync API key, banks:read) and
+// MONEY_TOKEN (a random password Money HQ sends in X-Money-Token). Without both, nothing is returned.
+function sameSecret(a,b){
+  a=String(a||'');b=String(b||'');if(!a||!b||a.length!==b.length)return false;
+  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
+}
+async function bankSyncGet(path,env){
+  const r=await fetch('https://api.banksync.io'+path,{headers:{'X-API-Key':env.BANKSYNC_KEY,'Accept':'application/json'}});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw Object.assign(new Error(j?.error?.message||j?.message||`BankSync error ${r.status}`),{status:r.status});
+  return j;
+}
+async function handleBankSync(request,url,origin,env){
+  const noStore=(data,status)=>{const res=json(data,status,origin,env);res.headers.set('Cache-Control','no-store');return res;};
+  if(!env.MONEY_TOKEN||!env.BANKSYNC_KEY)return noStore({error:'Bank sync is not set up yet: add BANKSYNC_KEY and MONEY_TOKEN in Cloudflare.'},503);
+  if(!sameSecret(request.headers.get('X-Money-Token'),env.MONEY_TOKEN))return noStore({error:'Wrong Money HQ sync password.'},401);
+  const from=/^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('from')||'')?url.searchParams.get('from'):'';
+  try{
+    const banks=(await bankSyncGet('/v1/banks',env)).data||[];
+    const accounts=[],transactions=[],problems=[];
+    for(const bank of banks){
+      if(bank.connectionStatus&&bank.connectionStatus.connected===false)problems.push(`${bank.name}: ${bank.connectionStatus.errorMessage||bank.connectionStatus.status||'needs reconnecting'}`);
+      let accs=[];
+      try{accs=(await bankSyncGet(`/v1/banks/${encodeURIComponent(bank.id)}/accounts`,env)).data||[];}catch(e){problems.push(`${bank.name}: ${e.message}`);continue;}
+      for(const a of accs){
+        accounts.push({id:a.id,bankId:bank.id,bank:bank.name,name:a.accountName||a.accountType||'Account',type:a.accountType,number:a.accountNumber,balance:a.balance,available:a.availableBalance,currency:a.currency});
+        let cursor='',pages=0;
+        do{
+          const qs=new URLSearchParams();if(from)qs.set('from',from);qs.set('to',new Date().toISOString().slice(0,10));if(cursor)qs.set('cursor',cursor);
+          let page;try{page=await bankSyncGet(`/v1/banks/${encodeURIComponent(bank.id)}/accounts/${encodeURIComponent(a.id)}/transactions?${qs}`,env);}catch(e){problems.push(`${bank.name} ${a.accountName||''}: ${e.message}`);break;}
+          for(const t of page.data||[])transactions.push({id:t.id,accountId:a.id,date:t.date,description:t.merchantName||t.description||t.originalDescription||'',raw:t.originalDescription||t.description||'',amount:t.amount,currency:t.currency||a.currency,category:t.category||t.providerCategory||'',pending:!!t.pending});
+          cursor=page.meta?.hasMore?page.meta.cursor:'';pages++;
+        }while(cursor&&pages<40);
+      }
+    }
+    return noStore({accounts,transactions,problems,syncedAt:new Date().toISOString()},200);
+  }catch(e){console.error('Bank sync error',e);return noStore({error:e.message||'Bank sync failed.'},e.status===401?502:500);}
+}
+
 export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';const path=new URL(request.url).pathname;
     if(request.method==='OPTIONS'){
-      if(!allowedOrigins(env).includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
+      const isMoney=path.startsWith('/roblox/')||path==='/quote'||path.startsWith('/bank/');
+      const ok=allowedOrigins(env).includes(origin)||(isMoney&&LOCAL_PREVIEW_ORIGINS.includes(origin));
+      if(!ok)return json({error:'Origin not allowed.'},403,origin,env);
       return new Response(null,{status:204,headers:corsHeaders(origin,env)});
+    }
+    if(request.method==='GET'&&path==='/bank/sync'){
+      const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
+      if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
+      return handleBankSync(request,new URL(request.url),origin,env);
     }
     if(request.method==='GET'&&(path.startsWith('/roblox/')||path==='/quote')){
       const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];

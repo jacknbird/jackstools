@@ -118,8 +118,14 @@ td select{max-width:170px}
   <!-- ACCOUNTS -->
   <section data-tab="accounts">
     <div class="card"><h2>Accounts <span class="row"><button class="btn" id="ac-add">+ Add account</button><button class="btn pri" id="ac-import">⬆ Import bank CSV</button></span></h2><div class="scroll"><table id="ac-table"></table></div></div>
-    <div class="card"><h2>Live bank connection</h2>
-      <p class="note">Phase 2. A live link to your banks (Open Banking, read-only) needs a provider account in your name, such as Enable Banking or TrueLayer, plus a private route on your Cloudflare Worker. Until then, import CSV statements here. It takes about a minute per bank, and nothing leaves this browser.</p>
+    <div class="card"><h2>Live bank sync (BankSync) <span class="row"><span class="small dim" id="bk-when"></span><button class="btn pri" id="bk-sync">↻ Sync banks</button></span></h2>
+      <p class="note" id="bk-msg" style="margin-bottom:8px"></p>
+      <details id="bk-setup"><summary class="small" style="cursor:pointer;color:var(--blue)">Set up / sync password</summary>
+        <p class="note" style="margin:8px 0">Read-only: BankSync can see balances and transactions, never move money. Your banks connect inside BankSync; Money HQ asks your Cloudflare Worker, which asks BankSync. The <b>sync password</b> stops anyone else using that Worker route.</p>
+        <div class="row" style="margin-bottom:6px"><button class="btn" id="bk-new">Make a new sync password</button><button class="btn" id="bk-copy">Copy sync password</button><span class="small dim" id="bk-has"></span></div>
+        <div class="row"><input type="password" id="bk-paste" class="grow" placeholder="…or paste a sync password you already made" autocomplete="off"><button class="btn" id="bk-save">Save</button></div>
+        <p class="note" style="margin-top:8px">In Cloudflare (Workers &amp; Pages → jackstools → Settings → Variables and Secrets) add two <b>Secrets</b>: <b>MONEY_TOKEN</b> = this sync password, and <b>BANKSYNC_KEY</b> = your BankSync API key (banks:read only).</p>
+      </details>
     </div>
   </section>
 
@@ -510,12 +516,59 @@ $('sp-table').addEventListener('click',e=>{if(e.target.dataset.act!=='del')retur
 ['sp-period','sp-account'].forEach(id=>$(id).onchange=()=>{spLimit=100;renderSpending();});$('sp-search').oninput=()=>renderSpending();$('sp-more').onclick=()=>{spLimit+=200;renderSpending();};$('sp-add').onclick=txnForm;
 
 function renderAccounts(){
+  renderBankBox();
   $('ac-table').innerHTML=S.accounts.length?'<tr><th>Account</th><th>Type</th><th class="n">Transactions</th><th>Latest</th><th class="n">Balance</th><th></th></tr>'+S.accounts.map(a=>{const tx=S.txns.filter(t=>t.acc===a.id);const last=tx.reduce((m,t)=>t.date>m?t.date:m,'');
     return`<tr data-id="${a.id}"><td><b>${esc(a.name)}</b></td><td class="dim">${esc(a.type)}</td><td class="n">${tx.length}</td><td class="small dim">${last||'–'}</td><td class="n ${a.bal<0?'neg':''}">${gbp(a.bal,2)}<div class="small dim">${a.balAt?'as of '+a.balAt:''}</div></td><td class="n"><button class="btn" data-act="edit">Edit</button> <button class="btn danger" data-act="del">Delete</button></td></tr>`;}).join('')+`<tr><td colspan="4"><b>Total</b></td><td class="n"><b>${gbp(cashTotal(),2)}</b></td><td></td></tr>`:'<tr><td class="empty">No accounts yet. Add one, or just import a CSV and pick "+ New account".</td></tr>';}
 $('ac-table').onclick=e=>{const act=e.target.dataset.act;if(!act)return;const a=S.accounts.find(x=>x.id===e.target.closest('tr').dataset.id);
   if(act==='edit')accountForm(a);
   if(act==='del'&&confirm(`Delete "${a.name}" and its ${S.txns.filter(t=>t.acc===a.id).length} transactions?`)){S.accounts=S.accounts.filter(x=>x!==a);S.txns=S.txns.filter(t=>t.acc!==a.id);save();renderAll();}};
 $('ac-add').onclick=()=>accountForm();$('ac-import').onclick=openImport;
+
+/* ---- live bank sync (BankSync via the Worker) ---- */
+function renderBankBox(){const b=S.bank||{};
+  $('bk-when').textContent=b.syncedAt?'last sync '+new Date(b.syncedAt).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
+  $('bk-has').textContent=S.settings.bankToken?'✓ sync password saved':'no sync password yet';
+  if(!$('bk-msg').dataset.live)$('bk-msg').innerHTML=S.settings.bankToken?(b.syncedAt?`${b.lastAdded??0} new transactions last time.${(b.problems||[]).length?' <span class="warn">'+esc(b.problems.join(' · '))+'</span>':''}`:'Ready. Press Sync banks.'):'Not set up yet. Open "Set up" below.';
+  $('bk-setup').open=!S.settings.bankToken;}
+$('bk-new').onclick=()=>{if(S.settings.bankToken&&!confirm('Make a new sync password? You will need to update MONEY_TOKEN in Cloudflare too.'))return;const a=crypto.getRandomValues(new Uint8Array(24));S.settings.bankToken=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');save();renderBankBox();toast('Made. Press "Copy sync password" and paste it into Cloudflare as MONEY_TOKEN.');};
+$('bk-copy').onclick=async()=>{if(!S.settings.bankToken){toast('Make one first');return;}try{await navigator.clipboard.writeText(S.settings.bankToken);toast('Copied. Paste it into Cloudflare as MONEY_TOKEN.');}catch{toast('Could not copy. Your browser blocked it.');}};
+$('bk-save').onclick=()=>{const v=$('bk-paste').value.trim();if(v.length<16){toast('That looks too short');return;}S.settings.bankToken=v;$('bk-paste').value='';save();renderBankBox();toast('Saved');};
+$('bk-sync').onclick=()=>syncBanks(true);
+function toGBP(amount,cur){cur=(cur||'GBP').toUpperCase();if(cur==='GBP')return amount;if(cur==='USD')return amount*(S.fx.USD||0.79);if(cur==='EUR')return amount*(S.fx.EUR||0.85);return null;}
+async function syncBanks(loud){
+  if(!S.settings.bankToken){if(loud)toast('Set up the sync password first');return;}
+  const msg=$('bk-msg');msg.dataset.live='1';msg.textContent='Syncing with your banks…';$('bk-sync').disabled=true;
+  try{
+    S.bank=S.bank||{};
+    // first sync: go back ~2 years; after that, re-read the last 10 days to catch late-posted items
+    const from=S.bank.syncedAt?new Date(new Date(S.bank.syncedAt).getTime()-10*864e5).toISOString().slice(0,10):new Date(Date.now()-730*864e5).toISOString().slice(0,10);
+    let r;try{r=await fetch(`${S.settings.worker.replace(/\/$/,'')}/bank/sync?from=${from}`,{headers:{'X-Money-Token':S.settings.bankToken}});}catch{throw new Error('Can\'t reach your Cloudflare Worker. It needs redeploying with the new code.');}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===404?'Your Worker hasn\'t got the bank route yet (it needs redeploying).':(j.error||'HTTP '+r.status));
+    let added=0,matched=0,skippedFx=0;
+    for(const ba of j.accounts||[]){
+      const ext='bs:'+ba.id;let acc=S.accounts.find(a=>a.ext===ext);
+      if(!acc){const bankWord=(ba.bank||'').toLowerCase().split(/\s+/)[0];
+        // attach to a CSV account of the same bank (e.g. "Revolut") instead of making a duplicate
+        acc=S.accounts.find(a=>!a.ext&&bankWord&&a.name.toLowerCase().includes(bankWord)&&(ba.currency||'GBP').toUpperCase()==='GBP');
+        if(acc)acc.ext=ext;else{acc={id:uid(),ext,name:`${ba.bank} ${ba.name}${ba.currency&&ba.currency!=='GBP'?' ('+ba.currency+')':''}`.trim(),type:/saving/i.test(ba.type||'')?'savings':/credit/i.test(ba.type||'')?'card':'bank',bal:0,balAt:''};S.accounts.push(acc);}}
+      const bal=ba.balance??ba.available;const g=bal!=null?toGBP(bal,ba.currency):null;if(g!=null){acc.bal=Math.round(g*100)/100;acc.balAt=todayISO();}acc.cur=ba.currency;
+      const have=new Set(S.txns.filter(t=>t.ext).map(t=>t.ext));const mine=S.txns.filter(t=>t.acc===acc.id&&!t.ext);
+      for(const t of (j.transactions||[]).filter(t=>t.accountId===ba.id&&!t.pending)){
+        const tx='bs:'+t.id;if(have.has(tx))continue;
+        const amt=toGBP(t.amount,t.currency);if(amt==null){skippedFx++;continue;}const a2=Math.round(amt*100)/100;
+        // same payment already imported from a CSV? (same amount within 3 days)
+        const dup=mine.find(m=>!m._used&&Math.abs(m.amt-a2)<0.011&&Math.abs(new Date(m.date)-new Date(t.date))<=3*864e5);
+        if(dup){dup._used=true;dup.ext=tx;matched++;continue;}
+        S.txns.push({id:uid(),ext:tx,acc:acc.id,date:t.date.slice(0,10),amt:a2,desc:t.description||t.raw||'(no description)',cat:categorise(t.description+' '+t.raw,a2,t.category)});added++;}
+      mine.forEach(m=>delete m._used);
+    }
+    S.bank.syncedAt=j.syncedAt||new Date().toISOString();S.bank.lastAdded=added;S.bank.problems=j.problems||[];
+    save();delete msg.dataset.live;renderAll();
+    const extra=[matched?`${matched} matched to your CSV imports`:'',skippedFx?`${skippedFx} in other currencies skipped`:''].filter(Boolean).join(', ');
+    if(loud||added)toast(`Bank sync done: ${added} new transaction${added===1?'':'s'}${extra?' ('+extra+')':''}`);
+  }catch(e){delete msg.dataset.live;msg.innerHTML=`<span class="warn">${esc(e.message)}</span>`;msg.dataset.live='err';if(loud)toast(e.message);}
+  finally{$('bk-sync').disabled=false;}
+}
 
 function renderInvestments(){
   const t=invTotals();$('in-total').textContent=gbp(t.tot);$('in-total-s').textContent=`${S.holdings.length} holdings`;
@@ -654,7 +707,8 @@ function enterApp(){$('vault').style.display='none';$('app').style.display='bloc
   let t='overview';try{t=localStorage.getItem('jt_money_tab')||t;}catch{}showTab(TABS.some(x=>x[0]===t)?t:'overview');
   ['click','keydown'].forEach(ev=>document.addEventListener(ev,bumpIdle));bumpIdle();
   if(Date.now()-(S.roblox.updated||0)>30*60*1000)refreshRoblox();
-  if(S.holdings.length&&Date.now()-(S.pricesAt||0)>30*60*1000)refreshPrices();}
+  if(S.holdings.length&&Date.now()-(S.pricesAt||0)>30*60*1000)refreshPrices();
+  if(S.settings.bankToken&&Date.now()-new Date(S.bank?.syncedAt||0).getTime()>6*3600*1000)syncBanks(false);}
 </script>
 </body>
 </html>
