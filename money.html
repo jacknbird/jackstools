@@ -97,7 +97,7 @@ td select{max-width:170px}
       <ol class="note" style="padding-left:18px;line-height:1.9">
         <li><b>Accounts</b>: add your bank accounts and import a CSV statement from your banking app (Monzo, Starling, Revolut, Barclays, HSBC, Lloyds, Nationwide all export CSV).</li>
         <li><b>Spending</b>: check the categories and tick anything that was a business cost (software, PC parts, Robux for ads, freelancers).</li>
-        <li><b>Roblox games</b>: type how many Robux each game has made and your split %; the totals show at the top of this page.</li>
+        <li><b>Roblox games</b>: switch on automatic Robux earned (4 steps, once) and set your split % on each game.</li>
         <li><b>Tax</b>: see your estimated bill for the tax year and what you can claim.</li>
       </ol>
     </div>
@@ -176,9 +176,20 @@ td select{max-width:170px}
         <p class="note">DevEx money counts as business income when it lands in your bank. If you import that bank statement, it's picked up automatically (category "DevEx / Roblox income"), so you don't need to add it twice.</p>
       </div>
     </div>
+    <div class="card"><h2>Robux earned, automatic <span class="small dim" id="rb-earn-when"></span></h2>
+      <p class="note" id="rb-earn-msg" style="margin-bottom:8px"></p>
+      <details id="rb-earn-setup"><summary class="small" style="cursor:pointer;color:var(--blue)">How to switch it on (once)</summary>
+        <ol class="note" style="padding-left:18px;line-height:1.9;margin-top:6px">
+          <li>Go to <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">create.roblox.com → Open Cloud → API Keys</a> and press <b>Create API Key</b>. Name it <b>Money HQ</b>.</li>
+          <li>Under <b>Access Permissions</b> pick <b>universe-analytics</b>, add every game, and tick <b>universe.analytics:read</b> (read only). Leave IP addresses empty, set no expiry, press Save and copy the key.</li>
+          <li>In Cloudflare (Workers &amp; Pages → jackstools → Settings → Variables and Secrets) add a <b>Secret</b> called <b>ROBLOX_KEY</b> and paste the key.</li>
+          <li>Come back here and press <b>↻ Refresh stats</b>. If a game owned by a group says "not reached", make a key on that group and add it as <b>ROBLOX_KEY_2</b> (then _3, _4…).</li>
+        </ol>
+      </details>
+    </div>
     <div class="card"><h2>Roblox IDs used to find games</h2>
       <div class="row" style="margin-bottom:6px"><span>User ID</span><input type="text" id="rb-user" style="width:140px"><span>Group IDs</span><input type="text" id="rb-groups" class="grow" placeholder="comma separated"></div>
-      <p class="note"><b>Robux made</b>: copy each game's all-time Robux earned from the Creator Hub (Analytics → Monetization / Revenue). <b>My split %</b>: your cut of that game (100 if it's all yours). The Overview adds them all up and shows the DevEx value.</p>
+      <p class="note"><b>Robux made</b> comes straight from Roblox once it's switched on (above). <b>My split %</b>: your cut of each game, set once (100 if it's all yours). The Overview adds them all up and shows the DevEx value.</p>
     </div>
   </section>
 
@@ -442,16 +453,16 @@ function renderAll(){if(!S)return;({overview:renderOverview,spending:renderSpend
 function spendByCat(list){const m={};for(const t of list){if(t.amt<0&&kindOf(t)==='out'&&t.cat!=='Tax payments')m[t.cat]=(m[t.cat]||0)-t.amt;}return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
 function topN(entries,n=9){const top=entries.slice(0,n),rest=entries.slice(n).reduce((a,b)=>a+b[1],0);const items=top.map(([l,v],i)=>({l,v,c:colorFor(i)}));if(rest>0)items.push({l:'Everything else',v:rest,c:'#a0a0a0'});return items;}
 function monthRows(n,acc){const now=new Date();const rows=[];for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.toISOString().slice(0,7);const list=S.txns.filter(t=>monthKey(t.date)===k&&(!acc||t.acc===acc));rows.push({l:monthName(k),a:list.filter(t=>t.amt>0&&kindOf(t)==='in').reduce((x,t)=>x+t.amt,0),b:list.filter(t=>t.amt<0&&kindOf(t)==='out').reduce((x,t)=>x-t.amt,0)});}return rows;}
-function earnTotals(){let all=0,mine=0,n=0,missing=0;for(const g of S.roblox.games){if(!g.track)continue;if(g.earned==null||g.earned===''){missing++;continue;}const e=+g.earned||0;n++;all+=e;mine+=e*(g.split??100)/100;}return{all,mine,n,missing};}
+function earnTotals(){let all=0,mine=0,n=0,missing=0,m30=0,mine30=0;for(const g of S.roblox.games){if(!g.track)continue;if(g.earned==null||g.earned===''){missing++;continue;}const e=+g.earned||0,sp=(g.split??100)/100;n++;all+=e;mine+=e*sp;m30+=+g.earned30||0;mine30+=(+g.earned30||0)*sp;}return{all,mine,n,missing,m30,mine30};}
 function devex(r){const usd=r*(S.roblox.rate||0);return{usd,gbp:usd*(S.fx.USD||0.79)};}
 function dxLine(r){const d=devex(r);return`DevEx value <b>$${num(Math.round(d.usd))}</b> ≈ <b>${gbp(d.gbp,0)}</b>`;}
 function renderOverview(){
   const cash=cashTotal(),rb=S.roblox.countRobux?robuxValue():0;
   const et=earnTotals();
-  $('ov-earn').textContent=et.n?num(Math.round(et.all))+' R$':'–';$('ov-earn-dx').innerHTML=et.n?dxLine(et.all):'';
-  $('ov-mine').textContent=et.n?num(Math.round(et.mine))+' R$':'–';$('ov-mine-dx').innerHTML=et.n?dxLine(et.mine):'';
+  $('ov-earn').textContent=et.n?num(Math.round(et.all))+' R$':'–';$('ov-earn-dx').innerHTML=et.n?dxLine(et.all)+(et.m30?`<div class="small" style="font-weight:500">Last 30 days: ${num(Math.round(et.m30))} R$ ≈ ${gbp(devex(et.m30).gbp,0)}</div>`:''):'';
+  $('ov-mine').textContent=et.n?num(Math.round(et.mine))+' R$':'–';$('ov-mine-dx').innerHTML=et.n?dxLine(et.mine)+(et.mine30?`<div class="small" style="font-weight:500">Last 30 days: ${num(Math.round(et.mine30))} R$ ≈ ${gbp(devex(et.mine30).gbp,0)}</div>`:''):'';
   const rateNote=`at $${S.roblox.rate} per Robux, $1 = ${gbp(S.fx.USD||0.79,2)}`;
-  $('ov-earn-s').textContent=et.n?`${et.n} game${et.n===1?'':'s'}${et.missing?`, ${et.missing} still need a number`:''} · ${rateNote}`:'Roblox games tab: type how many Robux each game has made';
+  $('ov-earn-s').textContent=et.n?`${et.n} game${et.n===1?'':'s'}${et.missing?`, ${et.missing} still need a number`:''} · ${rateNote}`:'switch on automatic Robux in the Roblox games tab';
   $('ov-mine-s').textContent=et.n?(et.all?`${pct(et.mine,et.all).toFixed(0)}% of the total is yours`:''):'and your split % on each game';
   $('ov-cash').textContent=gbp(cash+rb);$('ov-cash-s').textContent=`${S.accounts.length} account${S.accounts.length===1?'':'s'}${rb?` + Robux ${gbp(rb)}`:''}`;
   const y=taxYearOf(todayISO()),tc=taxCalc(y);$('ov-tax').textContent=gbp(tc.owed);$('ov-tax-s').textContent=`estimate for ${tyLabel(y)}, due 31 Jan ${y+2}`;
@@ -606,12 +617,13 @@ function renderRoblox(){
   $('rb-fav').textContent=t?short(t.fav):'–';$('rb-like').textContent=t&&t.up+t.down?pct(t.up,t.up+t.down).toFixed(1)+'%':'–';$('rb-like-s').textContent=t?`${short(t.up)} 👍 · ${short(t.down)} 👎`:'';
   $('rb-updated').textContent=S.roblox.updated?'updated '+new Date(S.roblox.updated).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
   const games=[...S.roblox.games].sort((a,b)=>(b.track-a.track)||((b.stats?.playing||0)-(a.stats?.playing||0))||((b.stats?.visits||0)-(a.stats?.visits||0)));
-  $('rb-table').innerHTML=games.length?'<tr><th>Track</th><th>Game</th><th class="n">Playing</th><th class="n">Visits</th><th class="n">7-day visits</th><th class="n">Favourites</th><th class="n">Likes</th><th class="n">Robux made</th><th class="n">My split %</th><th class="n">My share</th><th></th></tr>'+games.map(g=>{const s=g.stats||{},d=gameDelta(String(g.id)),mine=g.earned!=null&&g.earned!==''?(+g.earned||0)*(g.split??100)/100:null;
-    return`<tr data-id="${g.id}" style="${g.track?'':'opacity:.55'}"><td><input type="checkbox" data-act="track" ${g.track?'checked':''}></td><td><div class="gname">${g.icon?`<img class="gameicon" src="${esc(g.icon)}" alt="">`:'<div class="gameicon"></div>'}<div><a href="https://www.roblox.com/games/${esc(s.rootPlace||'')}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(g.name||'Universe '+g.id)}</b></a><div class="small dim">${esc(s.creator||'')} · ${g.id}</div></div></div></td><td class="n"><b>${s.playing!=null?num(s.playing):'–'}</b></td><td class="n">${s.visits!=null?num(s.visits):'–'}</td><td class="n">${d!=null?'+'+num(d):'–'}</td><td class="n">${s.fav!=null?num(s.fav):'–'}</td><td class="n">${s.up+s.down?pct(s.up,s.up+s.down).toFixed(1)+'%':'–'}</td><td class="n"><input type="number" class="rb-in" data-f="earned" min="0" step="1" placeholder="R$" value="${g.earned??''}"></td><td class="n"><input type="number" class="rb-in" data-f="split" min="0" max="100" step="any" style="width:70px" value="${g.split??100}"></td><td class="n">${mine!=null?'<b>'+num(Math.round(mine))+'</b><div class="small dim">'+gbp(devex(mine).gbp,0)+'</div>':'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px" title="Remove">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No games. Press "Find my games".</td></tr>';
+  $('rb-table').innerHTML=games.length?'<tr><th>Track</th><th>Game</th><th class="n">Playing</th><th class="n">Visits</th><th class="n">7-day visits</th><th class="n">Favourites</th><th class="n">Likes</th><th class="n">Robux made (all time)</th><th class="n">Last 30 days</th><th class="n">Daily players</th><th class="n">My split %</th><th class="n">My share</th><th></th></tr>'+games.map(g=>{const s=g.stats||{},d=gameDelta(String(g.id)),mine=g.earned!=null&&g.earned!==''?(+g.earned||0)*(g.split??100)/100:null;
+    return`<tr data-id="${g.id}" style="${g.track?'':'opacity:.55'}"><td><input type="checkbox" data-act="track" ${g.track?'checked':''}></td><td><div class="gname">${g.icon?`<img class="gameicon" src="${esc(g.icon)}" alt="">`:'<div class="gameicon"></div>'}<div><a href="https://www.roblox.com/games/${esc(s.rootPlace||'')}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(g.name||'Universe '+g.id)}</b></a><div class="small dim">${esc(s.creator||'')} · ${g.id}</div></div></div></td><td class="n"><b>${s.playing!=null?num(s.playing):'–'}</b></td><td class="n">${s.visits!=null?num(s.visits):'–'}</td><td class="n">${d!=null?'+'+num(d):'–'}</td><td class="n">${s.fav!=null?num(s.fav):'–'}</td><td class="n">${s.up+s.down?pct(s.up,s.up+s.down).toFixed(1)+'%':'–'}</td><td class="n">${g.earnedAuto?'<b>'+num(g.earned)+'</b>':`<input type="number" class="rb-in" data-f="earned" min="0" step="1" placeholder="R$" value="${g.earned??''}">`}${g.earnErr?'<div class="small warn" title="'+esc(g.earnErr)+'">not reached</div>':''}</td><td class="n">${g.earned30!=null?num(g.earned30):'–'}</td><td class="n">${g.dau!=null?num(g.dau):'–'}</td><td class="n"><input type="number" class="rb-in" data-f="split" min="0" max="100" step="any" style="width:70px" value="${g.split??100}"></td><td class="n">${mine!=null?'<b>'+num(Math.round(mine))+'</b><div class="small dim">'+gbp(devex(mine).gbp,0)+'</div>':'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px" title="Remove">✕</button></td></tr>`;}).join(''):'<tr><td class="empty">No games. Press "Find my games".</td></tr>';
   const days=Object.keys(S.roblox.snaps).sort();const tracked=new Set(S.roblox.games.filter(g=>g.track).map(g=>String(g.id)));
   line($('rb-trend'),days.map(d=>({d,v:Object.entries(S.roblox.snaps[d]).filter(([id])=>tracked.has(id)).reduce((a,[,s])=>a+(s.visits||0),0)})),short);
   $('rb-robux').value=S.roblox.robux||'';$('rb-rate').value=S.roblox.rate;$('rb-count').checked=!!S.roblox.countRobux;$('rb-user').value=S.roblox.userId;$('rb-groups').value=S.roblox.groups;
   $('rb-robux-val').innerHTML=S.roblox.robux?`${num(S.roblox.robux)} Robux ≈ <b>$${(S.roblox.robux*S.roblox.rate).toFixed(2)}</b> ≈ <b>${gbp(robuxValue(),2)}</b> through DevEx (you need at least 30,000 Robux to cash out).`:'';
+  $('rb-earn-when').textContent=S.roblox.earnAt?'updated '+new Date(S.roblox.earnAt).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';$('rb-earn-setup').open=!S.roblox.earnSetup;
   const dx=[...S.devex].sort((a,b)=>a.date<b.date?1:-1);
   $('dx-table').innerHTML=dx.length?'<tr><th>Date</th><th class="n">Robux</th><th class="n">£ received</th><th class="n">£ per 1k R$</th><th></th></tr>'+dx.map(d=>`<tr data-id="${d.id}"><td>${d.date}</td><td class="n">${num(d.robux)}</td><td class="n">${gbp(d.gbp,2)}</td><td class="n">${d.robux?gbp(d.gbp/d.robux*1000,2):'–'}</td><td><button class="btn" data-act="del" style="padding:4px 8px">✕</button></td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${num(dx.reduce((a,d)=>a+d.robux,0))}</b></td><td class="n"><b>${gbp(dx.reduce((a,d)=>a+d.gbp,0),2)}</b></td><td colspan="2"></td></tr>`:'<tr><td class="empty small">No cash-outs logged yet.</td></tr>';
 }
@@ -636,7 +648,22 @@ async function refreshRoblox(loud){
     S.roblox.updated=Date.now();$('rb-msg').textContent='';save();renderAll();if(loud)toast('Roblox stats updated');
   }catch(e){$('rb-msg').innerHTML=`<span class="warn">${esc(e.message)}</span>`;if(loud)toast(e.message);}
 }
-$('rb-refresh').onclick=()=>refreshRoblox(true);
+async function syncEarnings(loud){
+  if(!S.settings.bankToken){if(loud)toast('Set the sync password first (Accounts tab → Live bank sync)');return;}
+  const games=S.roblox.games.filter(g=>g.track);if(!games.length)return;
+  const base=S.settings.worker.replace(/\/$/,'');let ok=0,errs=[];$('rb-earn-msg').textContent='Getting Robux earned from Roblox…';
+  for(const g of games){
+    try{const r=await fetch(`${base}/roblox/earnings?ids=${g.id}`,{headers:{'X-Money-Token':S.settings.bankToken}});const j=await r.json().catch(()=>({}));
+      if(!r.ok){if(j.setup){S.roblox.earnSetup=false;$('rb-earn-msg').innerHTML='Not switched on yet: follow the 4 steps below once.';save();renderAll();return;}throw new Error(j.error||('HTTP '+r.status));}
+      S.roblox.earnSetup=true;const x=(j.games||[])[0]||{};
+      if(x.error){g.earnErr=x.error;errs.push(`${g.name||g.id}: ${x.error}`);}else{g.earned=Math.round(x.earned||0);g.earned30=Math.round(x.earned30||0);g.dau=x.dau;g.earnedAuto=true;delete g.earnErr;ok++;}
+    }catch(e){errs.push(`${g.name||g.id}: ${e.message}`);}
+  }
+  S.roblox.earnAt=Date.now();save();renderAll();
+  $('rb-earn-msg').innerHTML=(ok?`Updated ${ok} game${ok===1?'':'s'} automatically.`:'')+(errs.length?` <span class="warn">${errs.map(esc).join('<br>')}</span>`:'');
+  if(loud)toast(errs.length?`${ok} updated, ${errs.length} problem${errs.length===1?'':'s'}`:'Robux earned updated');
+}
+$('rb-refresh').onclick=()=>{refreshRoblox(true);syncEarnings(false);};
 $('rb-find').onclick=async()=>{$('rb-msg').textContent='Searching your user and groups…';let found=0;
   try{const sources=[];if(S.roblox.userId)sources.push('/roblox/user-games?id='+S.roblox.userId);S.roblox.groups.split(',').filter(Boolean).forEach(g=>sources.push('/roblox/group-games?id='+g));
     const res=await Promise.all(sources.map(p=>wget(p).catch(()=>null)));
@@ -674,6 +701,7 @@ function enterApp(){$('vault').style.display='none';$('app').style.display='bloc
   let t='overview';try{t=localStorage.getItem('jt_money_tab')||t;}catch{}showTab(TABS.some(x=>x[0]===t)?t:'overview');
   ['click','keydown'].forEach(ev=>document.addEventListener(ev,bumpIdle));bumpIdle();
   if(Date.now()-(S.roblox.updated||0)>30*60*1000)refreshRoblox();
+  if(S.settings.bankToken&&S.roblox.earnSetup!==false&&Date.now()-(S.roblox.earnAt||0)>3*3600*1000)syncEarnings(false);
   if(Date.now()-(S.fxAt||0)>6*3600*1000)refreshFx();
   if(S.settings.bankToken&&Date.now()-new Date(S.bank?.syncedAt||0).getTime()>6*3600*1000)syncBanks(false);}
 </script>

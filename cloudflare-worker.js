@@ -316,6 +316,51 @@ async function handleBankSync(request,url,origin,env){
   }catch(e){console.error('Bank sync error',e);return noStore({error:e.message||'Bank sync failed.'},e.status===401?502:500);}
 }
 
+// ---- Money tool: private Roblox earnings (Open Cloud Analytics Query API, beta) ----
+// Secrets: ROBLOX_KEY (and optionally ROBLOX_KEY_2 … ROBLOX_KEY_9 for games owned by other groups),
+// each an Open Cloud API key with universe.analytics:read. Guarded by MONEY_TOKEN like bank sync.
+function robloxKeys(env){const k=[env.ROBLOX_KEY];for(let i=2;i<=9;i++)k.push(env['ROBLOX_KEY_'+i]);return k.filter(Boolean);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function analyticsQuery(uid,key,body){
+  const cacheKey=new Request(`https://cache.jackstools/analytics/${uid}/${encodeURIComponent(JSON.stringify(body))}/${key.slice(-6)}`);
+  const hit=await caches.default.match(cacheKey);if(hit)return hit.json();
+  let r=await fetch(`https://apis.roblox.com/analytics-query-api/v1/universes/${uid}/metrics`,{method:'POST',headers:{'x-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j=await r.json().catch(()=>null);
+  if(r.status===429){await sleep(1500);r=await fetch(`https://apis.roblox.com/analytics-query-api/v1/universes/${uid}/metrics`,{method:'POST',headers:{'x-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json().catch(()=>null);}
+  if(!r.ok&&r.status!==202)throw Object.assign(new Error(j?.message||j?.errors?.[0]?.message||j?.error?.message||`Roblox error ${r.status}`),{status:r.status});
+  for(let n=0;j&&!j.done&&j.path&&n<20;n++){await sleep(n<5?700:1500);const p=await fetch(`https://apis.roblox.com/analytics-query-api/${j.path}`,{headers:{'x-api-key':key}});j=await p.json().catch(()=>null);}
+  if(!j?.done)throw new Error('Roblox is still working on it, try again in a minute.');
+  if(j.error)throw new Error(j.error.message||'Roblox analytics error');
+  await caches.default.put(cacheKey,new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json','Cache-Control':'max-age=1800'}}));
+  return j;
+}
+function sumPoints(j){let s=0;for(const v of j.response?.values||[])for(const d of v.dataPoints||[])s+=+d.value||0;return s;}
+function lastPoint(j){let best=null;for(const v of j.response?.values||[])for(const d of v.dataPoints||[])if(!best||d.time>best.time)best=d;return best?+best.value||0:null;}
+async function handleRobloxEarnings(request,url,origin,env){
+  const noStore=(data,status)=>{const res=json(data,status,origin,env);res.headers.set('Cache-Control','no-store');return res;};
+  const keys=robloxKeys(env);
+  if(!env.MONEY_TOKEN||!keys.length)return noStore({error:'Roblox earnings are not set up yet: add a ROBLOX_KEY secret in Cloudflare.',setup:true},503);
+  if(!sameSecret(request.headers.get('X-Money-Token'),env.MONEY_TOKEN))return noStore({error:'Wrong Money HQ sync password.'},401);
+  const ids=(url.searchParams.get('ids')||'').split(',').filter(x=>/^\d{1,15}$/.test(x)).slice(0,30);
+  const day=d=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())).toISOString().replace('.000','');
+  const now=new Date(),end=day(new Date(now.getTime()+864e5)),today=day(now);
+  const ago=n=>day(new Date(now.getTime()-n*864e5));
+  const games=[];
+  for(const uid of ids){
+    const g={id:+uid};let lastErr='';
+    for(const key of keys){
+      try{
+        g.earned=sumPoints(await analyticsQuery(uid,key,{metric:'DailyRevenue',granularity:'None',startTime:ago(1460),endTime:end}));
+        g.earned30=sumPoints(await analyticsQuery(uid,key,{metric:'DailyRevenue',granularity:'None',startTime:ago(30),endTime:end}));
+        try{g.dau=lastPoint(await analyticsQuery(uid,key,{metric:'DailyActiveUsers',granularity:'OneDay',startTime:ago(3),endTime:today}));}catch{}
+        lastErr='';break;
+      }catch(e){lastErr=e.message;if(e.status!==401&&e.status!==403&&e.status!==404)break;}
+    }
+    if(lastErr)g.error=lastErr;games.push(g);
+  }
+  return noStore({games,checkedAt:new Date().toISOString()},200);
+}
+
 export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';const path=new URL(request.url).pathname;
@@ -329,6 +374,11 @@ export default {
       const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
       if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
       return handleBankSync(request,new URL(request.url),origin,env);
+    }
+    if(request.method==='GET'&&path==='/roblox/earnings'){
+      const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
+      if(!moneyOrigins.includes(origin))return json({error:'Origin not allowed.'},403,origin,env);
+      return handleRobloxEarnings(request,new URL(request.url),origin,env);
     }
     if(request.method==='GET'&&(path.startsWith('/roblox/')||path==='/quote'||path==='/history')){
       const moneyOrigins=[...allowedOrigins(env),...LOCAL_PREVIEW_ORIGINS];
