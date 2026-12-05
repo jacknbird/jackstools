@@ -262,10 +262,12 @@ const CATS=[
 ];
 const CAT=Object.fromEntries(CATS.map(c=>[c.n,c]));
 const DEFAULT_RULES=[
+  ['exchanged to|exchanged from|to pocket|from pocket|to vault|from vault|savings vault|top-up by|top up by','Transfers & savings'],
   ['tesco|sainsbury|asda|aldi|lidl|morrisons|waitrose|co-op|coop|iceland|m&s food|ocado','Groceries'],
   ['mcdonald|kfc|greggs|deliveroo|just eat|uber \\*?eats|nando|costa|starbucks|pret|subway|domino|pizza|burger','Eating out & takeaway'],
-  ['uber(?! \\*?eats)|tfl|trainline|national rail|shell|bp |esso|texaco|petrol|stagecoach|arriva|bolt\\.eu','Transport & fuel'],
+  ['uber(?! \\*?eats)|tfl|trainline|national rail|shell|\\bbp\\b|esso|texaco|petrol|stagecoach|arriva|bolt\\.eu','Transport & fuel'],
   ['amazon|ebay|argos|primark|jd sports|asos|ikea|currys(?!.*business)','Shopping'],
+  ['plan fee|premium plan|metal plan|plus plan|ultra plan','Subscriptions'],
   ['netflix|spotify|disney|youtube premium|now tv|prime video|apple\\.com/bill|audible','Subscriptions'],
   ['xbox|playstation|steam|nintendo|epic games|cinema|odeon|vue','Entertainment & games'],
   ['openai|chatgpt|anthropic|claude\\.ai|adobe|github|cloudflare|meshy|tripo|midjourney|ionos|namecheap|godaddy|notion|figma|canva|elevenlabs|higgsfield|suno','Software & AI tools'],
@@ -349,7 +351,7 @@ function line(el,pts,fmt){ // pts [{d,v}]
 function categorise(desc,amount,bankCat){
   const d=desc.toLowerCase();
   for(const r of S.rules)if(r.m&&d.includes(r.m.toLowerCase()))return r.c;
-  for(const [re,c] of DEFAULT_RULES){if(new RegExp(re,'i').test(d)){if(CAT[c].k==='in'&&amount<0)continue;if(CAT[c].k==='out'&&amount>0&&c!=='Transfers & savings')return'Refunds';return c;}}
+  for(const [re,c] of DEFAULT_RULES){if(new RegExp(re,'i').test(d)){if(CAT[c].k==='in'&&amount<0)continue;if(CAT[c].k==='out'&&amount>0)continue;return c;}}
   const bc=BANK_CAT_MAP[(bankCat||'').toLowerCase().trim()];if(bc)return bc;
   return amount>=0?'Other income':'Other spending';
 }
@@ -368,7 +370,7 @@ function guessCols(h){const L=h.map(x=>x.toLowerCase().trim());const find=re=>L.
   return{date:find(/^(transaction |posting |booking |completed |started )?date|^date/),
     desc:(()=>{let i=find(/^name$|^merchant|^payee/);if(i<0)i=find(/description|details|narrative|memo|reference|transaction$/);return i;})(),
     amount:find(/^amount|^value|amount \(gbp\)|^gbp/),inn:find(/paid in|money in|^credit|^in$|credit amount/),out:find(/paid out|money out|^debit|^out$|debit amount/),
-    bal:find(/balance/),cat:find(/^category/)};}
+    bal:find(/balance/),cat:find(/^category/),fee:find(/^fee$/),state:find(/^state$|^status$/)};}
 function parseMoney(s){if(s==null)return NaN;s=String(s).trim();if(!s)return NaN;let neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s)||/\bdr\b/i.test(s);s=s.replace(/[£$€,\s()]|cr|dr/gi,'').replace(/-/g,'');const n=parseFloat(s);return isNaN(n)?NaN:(neg?-n:n);}
 function parseDate(s,dmy){s=String(s||'').trim();let m;
   if((m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)))return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
@@ -390,6 +392,9 @@ function importedRows(){const c=IMP.cols,flip=$('imp-flip').checked,dmy=$('imp-d
   for(const r of IMP.rows){const date=c.date>=0?parseDate(r[c.date],dmy):null;let amt=NaN;
     if(c.amount>=0)amt=parseMoney(r[c.amount]);
     if(isNaN(amt)&&(c.inn>=0||c.out>=0)){const i=c.inn>=0?parseMoney(r[c.inn]):NaN,o=c.out>=0?parseMoney(r[c.out]):NaN;amt=(isNaN(i)?0:Math.abs(i))-(isNaN(o)?0:Math.abs(o));if(isNaN(i)&&isNaN(o))amt=NaN;}
+    // Revolut: skip reverted/declined rows, and take the fee off the amount
+    if(c.state>=0&&/revert|declin|fail|cancel/i.test(r[c.state]||''))continue;
+    if(c.fee>=0&&!isNaN(amt)){const fee=parseMoney(r[c.fee]);if(!isNaN(fee))amt-=Math.abs(fee);}
     if(!date||isNaN(amt)||amt===0)continue;if(flip)amt=-amt;
     out.push({date,amt:Math.round(amt*100)/100,desc:(c.desc>=0?r[c.desc]:'').trim()||'(no description)',bal:c.bal>=0?parseMoney(r[c.bal]):NaN,bankCat:c.cat>=0?r[c.cat]:''});}
   return out;}
