@@ -534,6 +534,10 @@ $('bk-new').onclick=()=>{if(S.settings.bankToken&&!confirm('Make a new sync pass
 $('bk-copy').onclick=async()=>{if(!S.settings.bankToken){toast('Make one first');return;}try{await navigator.clipboard.writeText(S.settings.bankToken);toast('Copied. Paste it into Cloudflare as MONEY_TOKEN.');}catch{toast('Could not copy. Your browser blocked it.');}};
 $('bk-save').onclick=()=>{const v=$('bk-paste').value.trim();if(v.length<16){toast('That looks too short');return;}S.settings.bankToken=v;$('bk-paste').value='';save();renderBankBox();toast('Saved');};
 $('bk-sync').onclick=()=>syncBanks(true);
+// Banks sometimes send an account number or IBAN as the name; show "Revolut Current (USD)" instead
+function niceAccName(ba){const cur=(ba.currency||'GBP').toUpperCase();let n=(ba.name||'').trim();
+  if(!n||/\d{8,}|[A-Z]{2}\d{2}[A-Z]{4}\d/.test(n))n=/saving/i.test(ba.type||'')?'Savings':/credit/i.test(ba.type||'')?'Credit card':'Current';
+  return `${ba.bank||'Bank'} ${n}${cur!=='GBP'?' ('+cur+')':''}`.trim();}
 function toGBP(amount,cur){cur=(cur||'GBP').toUpperCase();if(cur==='GBP')return amount;if(cur==='USD')return amount*(S.fx.USD||0.79);if(cur==='EUR')return amount*(S.fx.EUR||0.85);return null;}
 async function syncBanks(loud){
   if(!S.settings.bankToken){if(loud)toast('Set up the sync password first');return;}
@@ -550,7 +554,8 @@ async function syncBanks(loud){
       if(!acc){const bankWord=(ba.bank||'').toLowerCase().split(/\s+/)[0];
         // attach to a CSV account of the same bank (e.g. "Revolut") instead of making a duplicate
         acc=S.accounts.find(a=>!a.ext&&bankWord&&a.name.toLowerCase().includes(bankWord)&&(ba.currency||'GBP').toUpperCase()==='GBP');
-        if(acc)acc.ext=ext;else{acc={id:uid(),ext,name:`${ba.bank} ${ba.name}${ba.currency&&ba.currency!=='GBP'?' ('+ba.currency+')':''}`.trim(),type:/saving/i.test(ba.type||'')?'savings':/credit/i.test(ba.type||'')?'card':'bank',bal:0,balAt:''};S.accounts.push(acc);}}
+        if(acc)acc.ext=ext;else{acc={id:uid(),ext,name:niceAccName(ba),type:/saving/i.test(ba.type||'')?'savings':/credit/i.test(ba.type||'')?'card':'bank',bal:0,balAt:'',autoName:true};S.accounts.push(acc);}}
+      if(acc.autoName!==false&&/\d{8,}|[A-Z]{2}\d{2}[A-Z]{4}\d/.test(acc.name))acc.name=niceAccName(ba); // fix names that came through as account numbers
       const bal=ba.balance??ba.available;const g=bal!=null?toGBP(bal,ba.currency):null;if(g!=null){acc.bal=Math.round(g*100)/100;acc.balAt=todayISO();}acc.cur=ba.currency;
       const have=new Set(S.txns.filter(t=>t.ext).map(t=>t.ext));const mine=S.txns.filter(t=>t.acc===acc.id&&!t.ext);
       for(const t of (j.transactions||[]).filter(t=>t.accountId===ba.id&&!t.pending)){
